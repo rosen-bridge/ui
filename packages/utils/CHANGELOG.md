@@ -1,5 +1,11 @@
 # @rosen-ui/utils
 
+## 1.3.0
+
+### Minor Changes
+
+- Improve Handshake address and transaction explorer links for more detailed information
+
 ## 1.2.0
 
 ### Minor Changes

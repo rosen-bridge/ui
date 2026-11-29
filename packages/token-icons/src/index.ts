@@ -19,6 +19,10 @@ export const Token_eeb17283c641d1c74c1d44b1dee7509766350ec31ca954c420ddd788bff8f
   'eeb17283c641d1c74c1d44b1dee7509766350ec31ca954c420ddd788bff8f412.png',
   import.meta.url,
 ).href;
+export const Token_edaa0362f492cbb7c284a76d1bab12ff3468061e00b73db4a3f2cebc5aec77b3 = new URL(
+  'edaa0362f492cbb7c284a76d1bab12ff3468061e00b73db4a3f2cebc5aec77b3.svg',
+  import.meta.url,
+).href;
 export const Token_e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297 = new URL(
   'e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297.svg',
   import.meta.url,

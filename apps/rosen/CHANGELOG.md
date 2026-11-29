@@ -1,5 +1,51 @@
 # @rosen-bridge/rosen-app
 
+## 5.10.0
+
+### Minor Changes
+
+- Improve Server Action error context logging
+
+### Patch Changes
+
+- Prevent a crash when clicking an asset card on the Assets page while the list is loading
+- Fix Sentry source map uploads on Vercel by configuring the self-hosted Sentry URL through the `SENTRY_URL` environment variable
+- Simplify Sentry error context structure for better debugging
+- Serialize Server Action errors as plain data to preserve error details on the client
+- Set a safe maximum offset for pagination in the assets and events APIs
+- Reload the max transfer amount after the target address is validated
+- Fix SWR requests triggered with undefined asset IDs
+- Upgrade Next.js to 16.4.6 to address security vulnerabilities
+- Authenticate Koios requests with the new required `CARDANO_KOIOS_TOKEN` environment variable to avoid rate limits
+- Disable browser auto-translation to prevent `removeChild` crashes and altered values on translated pages
+- Update dependencies
+  - @rosen-bridge/ui-kit@6.3.1
+  - @rosen-network/base@0.6.2
+  - @rosen-network/binance@0.5.2
+  - @rosen-network/bitcoin@3.0.2
+  - @rosen-network/bitcoin-runes@2.0.2
+  - @rosen-network/cardano@3.0.2
+  - @rosen-network/doge@0.5.2
+  - @rosen-network/ethereum@0.5.2
+  - @rosen-network/ergo@3.0.2
+  - @rosen-network/evm@0.4.2
+  - @rosen-network/firo@0.2.2
+  - @rosen-network/handshake@0.2.1
+  - @rosen-ui/asset-aggregator@0.2.2
+  - @rosen-ui/data-source@0.4.2
+  - @rosen-ui/eternl-wallet@3.1.14
+  - @rosen-ui/firo-wallet@0.1.6
+  - @rosen-ui/lace-wallet@3.1.14
+  - @rosen-ui/metamask-wallet@2.2.8
+  - @rosen-ui/my-doge-wallet@1.1.16
+  - @rosen-ui/nautilus-wallet@3.1.14
+  - @rosen-ui/okx-wallet@2.2.9
+  - @rosen-ui/shake-wallet@0.2.1
+  - @rosen-ui/utils@1.3.0
+  - @rosen-ui/wallet-api@3.2.5
+  - @rosen-ui/wallet-connect@0.3.7
+  - @rosen-ui/xverse-wallet@0.5.7
+
 ## 5.9.1
 
 ### Patch Changes

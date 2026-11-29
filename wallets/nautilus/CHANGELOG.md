@@ -1,5 +1,13 @@
 # @rosen-ui/nautilus-wallet
 
+## 3.1.14
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/ergo@3.0.2
+  - @rosen-ui/wallet-api@3.2.5
+
 ## 3.1.13
 
 ### Patch Changes
