@@ -64,21 +64,27 @@ export abstract class AbstractDataAdapter {
   };
 
   /**
-   * Fetches raw totalSupply for all tokens on this chain.
+   * Fetches raw total supply of the wrapped tokens of this chain which are not stored yet.
+   * A failure for a token is logged and skipped, so this never throws.
    *
-   * @returns {Promise<TotalSupply[]>}
+   * @param {Set<string>} storedTokenIds - ids of the tokens whose total supply is already stored
+   * @returns {Promise<TotalSupply[]>} raw total supplies of the tokens fetched successfully
    */
-  getAllTokensTotalSupply = async (): Promise<TotalSupply[]> => {
+  getMissingTotalSupplies = async (storedTokenIds: Set<string>): Promise<TotalSupply[]> => {
     const totalSupplies: TotalSupply[] = [];
-    for (const wToken of this.getAllWrappedTokens())
-      totalSupplies.push({
-        assetId: wToken.tokenId,
-        totalSupply: this.tokenMap.wrapAmount(
-          wToken.tokenId,
-          await this.getRawTotalSupply(wToken),
-          this.chain,
-        ).amount,
-      });
+    for (const wToken of this.getAllWrappedTokens()) {
+      if (storedTokenIds.has(wToken.tokenId)) continue;
+      try {
+        totalSupplies.push({
+          assetId: wToken.tokenId,
+          totalSupply: await this.getRawTotalSupply(wToken),
+        });
+      } catch (error) {
+        this.logger.error(
+          `Failed to get total supply of token [${wToken.tokenId}] on ${this.chain}: ${error}`,
+        );
+      }
+    }
     return totalSupplies;
   };
 

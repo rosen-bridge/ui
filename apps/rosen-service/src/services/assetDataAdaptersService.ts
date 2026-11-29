@@ -1,7 +1,7 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
 import { type Dependency, ServiceAction, ServiceStatus } from '@rosen-bridge/service-manager';
 import ergoExplorerClientFactory from '@rosen-clients/ergo-explorer';
-import type { TotalSupply } from '@rosen-ui/asset-aggregator';
+import { TokenAction } from '@rosen-ui/asset-aggregator';
 import {
   BinanceEvmRpcDataAdapter,
   BitcoinEsploraDataAdapter,
@@ -15,12 +15,16 @@ import {
   HandshakeExplorerDataAdapter,
 } from '@rosen-ui/asset-data-adapter';
 import { NETWORKS, NETWORKS_KEYS } from '@rosen-ui/constants';
+import type { Network } from '@rosen-ui/types';
 
 import { configs } from '../configs';
-import { TOTAL_SUPPLY_REDIS_KEY } from '../constants';
 import type { ChainChoices } from '../types';
 import { stringSerializer } from '../utils';
-import { AbstractAssetDataAdapterService, AbstractTokenMapService } from './abstracts';
+import {
+  AbstractAssetDataAdapterService,
+  AbstractDBService,
+  AbstractTokenMapService,
+} from './abstracts';
 import { AbstractRedisService } from './abstracts/abstractRedisService';
 
 export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
@@ -35,6 +39,11 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
     {
       serviceName: AbstractRedisService.name,
       allowedStatuses: [ServiceStatus.started, ServiceStatus.running],
+      action: ServiceAction.start,
+    },
+    {
+      serviceName: AbstractDBService.name,
+      allowedStatuses: [ServiceStatus.running],
       action: ServiceAction.start,
     },
   ];
@@ -62,27 +71,49 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
   }
 
   /**
-   * Calculates total supply of the wrapped-tokens
+   * Fetches the total supply of the wrapped tokens which have no stored total supply
+   * and stores them on their token rows. Stored total supplies are never fetched again.
    *
-   * @returns { {[chain: string]: TotalSupply[]} }
+   * @returns void
    */
-  getAssetsTotalSupply = async (): Promise<{
-    [chain: string]: TotalSupply[];
-  }> => {
-    const assets: { [chain: string]: TotalSupply[] } = {};
+  updateTotalSupply = async (): Promise<void> => {
+    const tokenAction = new TokenAction(
+      AbstractDBService.getInstance().getDataSource(),
+      this.logger,
+    );
+    const rows = await tokenAction.getAll();
+    const tokenMap = AbstractTokenMapService.getInstance().getTokenMap();
+    const newRows: { id: string; chain: Network; totalSupply: bigint }[] = [];
     for (const chain of NETWORKS_KEYS) {
       const adapter = this.adapters[chain];
-      if (adapter) {
-        try {
-          assets[chain] = await adapter.getAllTokensTotalSupply();
-        } catch (error) {
-          this.logger.error(`Failed to get total supply for ${chain}: ${error}`);
-          assets[chain] = [];
-        }
+      if (!adapter) continue;
+      const chainRows = rows.filter((t) => t.chain === chain);
+      const storedIds = new Set(
+        chainRows
+          .filter((t) => t.totalSupply !== null && t.totalSupply !== undefined)
+          .map((t) => t.id),
+      );
+      // tokens without a row can't hold a total supply yet, they are fetched once the row exists
+      const rowIds = new Set(chainRows.map((t) => t.id));
+      const skippedIds = new Set(storedIds);
+      for (const token of tokenMap.getTokens(chain, chain)) {
+        if (!rowIds.has(token.tokenId)) skippedIds.add(token.tokenId);
+      }
+      try {
+        const fetched = await adapter.getMissingTotalSupplies(skippedIds);
+        newRows.push(...fetched.map((t) => ({ id: t.assetId, chain, totalSupply: t.totalSupply })));
+        const wrappedCount = chainRows.filter((t) => !t.isResident).length;
+        this.logger.info(
+          `Total supply of ${chain}: fetched ${fetched.length}, failed ${Math.max(
+            wrappedCount - storedIds.size - fetched.length,
+            0,
+          )}, already stored ${storedIds.size}`,
+        );
+      } catch (error) {
+        this.logger.error(`Failed to get total supply for ${chain}: ${error}`);
       }
     }
-
-    return assets;
+    await tokenAction.setTotalSupplies(newRows);
   };
 
   /**
@@ -219,16 +250,12 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
   };
 
   /**
-   * Writes assets total-supply to the redis
+   * Fetches missing total supplies of the wrapped tokens
    *
    * @returns void
    */
   protected preStart = async () => {
-    const assets = await this.getAssetsTotalSupply();
-    await AbstractRedisService.getInstance().setToRedis(
-      TOTAL_SUPPLY_REDIS_KEY,
-      stringSerializer(assets),
-    );
+    await this.updateTotalSupply();
   };
 
   /**
@@ -248,7 +275,12 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
    * @returns {Task[]}
    */
   protected getTasks = () => {
-    const tasks = [];
+    const tasks = [
+      {
+        fn: this.updateTotalSupply,
+        interval: configs.dataAggregator.totalSupplyInterval * 1000,
+      },
+    ];
     for (const adapter of Object.values(this.adapters)) {
       tasks.push({
         fn: () => this.chainDataUpdated(adapter),

@@ -10,11 +10,13 @@ import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { DummyLogger } from '@rosen-bridge/abstract-logger';
 import { TokenMap } from '@rosen-bridge/extended-tokens';
 import { DataSource } from '@rosen-bridge/extended-typeorm';
-import { TokenEntity } from '@rosen-ui/asset-aggregator';
+import { TokenAction, TokenEntity } from '@rosen-ui/asset-aggregator';
 import { NETWORKS } from '@rosen-ui/constants';
 
+import { configs } from '../../src/configs';
 import {
   AbstractAssetDataAdapterService,
+  AbstractDBService,
   AbstractTokenMapService,
 } from '../../src/services/abstracts';
 import { AbstractRedisService } from '../../src/services/abstracts/abstractRedisService';
@@ -22,13 +24,12 @@ import { AssetDataAdapterService } from '../../src/services/assetDataAdaptersSer
 import { DBService } from '../../src/services/dbService';
 import { RedisService } from '../../src/services/redisService';
 import { TokenMapService } from '../../src/services/tokenMapService';
-import {
-  expectedErgoGetAssetsTotalSupplyResult,
-  sampleTokenMapConfig,
-} from './assetDataAdaptersTestData';
+import { sampleTokenMapConfig } from './assetDataAdaptersTestData';
 
 interface TestContext {
   service: AbstractAssetDataAdapterService;
+  dataSource: DataSource;
+  tokenAction: TokenAction;
   mockTokenMap: TokenMap;
   mockRedis: VercelKV;
   mockExplorer: { v1: { [k: string]: Mock } };
@@ -42,7 +43,25 @@ const mockExplorer = {
 };
 
 describe('AssetDataAdapterService', () => {
-  describe('getAssetsTotalSupply', () => {
+  describe('updateTotalSupply', () => {
+    const ergoWrapped = ['ergo_token2', 'ergo_token3', 'ergo_token4'];
+
+    const createToken = (id: string, chain: string, isResident: boolean): TokenEntity =>
+      Object.assign(new TokenEntity(), {
+        id,
+        chain,
+        name: id,
+        decimal: 3,
+        significantDecimal: 3,
+        isNative: isResident,
+        isResident,
+        ergoSideTokenId: id,
+      });
+
+    const mockAdapter = (result: (stored: Set<string>) => Promise<unknown>) => ({
+      getMissingTotalSupplies: vi.fn(result),
+    });
+
     beforeEach<TestContext>(async (ctx) => {
       vi.mock('@rosen-clients/ergo-explorer', () => ({
         default: vi.fn(() => mockExplorer),
@@ -61,53 +80,198 @@ describe('AssetDataAdapterService', () => {
         (AbstractRedisService as any).instance = {
           logger: new DummyLogger(),
           getName: () => 'Mocked Redis Service',
+          setToRedis: vi.fn(),
         };
       });
       await RedisService.init();
       await TokenMapService.init();
       AbstractTokenMapService.getInstance().getTokenMap = vi.fn().mockReturnValue(ctx.mockTokenMap);
 
-      const dataSource = new DataSource({
+      ctx.dataSource = new DataSource({
         type: 'sqlite',
         database: ':memory:',
         dropSchema: true,
         synchronize: true,
         entities: [TokenEntity],
       });
-      DBService.init(dataSource);
+      await ctx.dataSource.initialize();
+      (AbstractDBService as any).instance = undefined;
+      DBService.init(ctx.dataSource);
+      ctx.tokenAction = new TokenAction(ctx.dataSource);
+      await ctx.tokenAction.store([
+        createToken('token1', NETWORKS.ergo.key, true),
+        ...ergoWrapped.map((id) => createToken(id, NETWORKS.ergo.key, false)),
+        createToken('binance_token2', NETWORKS.binance.key, false),
+      ]);
 
+      (AbstractAssetDataAdapterService as any).instance = undefined;
       await AssetDataAdapterService.init();
       ctx.service = AbstractAssetDataAdapterService.getInstance();
-      // Start the service to trigger preStart to register tokenMap and createDataAdapters
       await ctx.service['assemble']();
-      await ctx.service['start']();
-      ctx.mockExplorer = mockExplorer;
+      ctx.service['adapters'] = {};
+    });
+
+    const supplies = async (tokenAction: TokenAction) =>
+      Object.fromEntries((await tokenAction.getAll()).map((t) => [t.id, t.totalSupply]));
+
+    /**
+     * @target should fetch and store total supply of every wrapped token when nothing is stored
+     * @scenario
+     * - adapter of ergo returns total supply of all its wrapped tokens
+     * @expected
+     * - adapter is asked with an empty stored set and every value is stored on its token
+     * - native token keeps null
+     */
+    it<TestContext>('should fetch and store total supply of every wrapped token when nothing is stored', async ({
+      service,
+      tokenAction,
+    }) => {
+      const adapter = mockAdapter(async () =>
+        ergoWrapped.map((assetId) => ({ assetId, totalSupply: 5000n })),
+      );
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
+
+      await service.updateTotalSupply();
+
+      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set());
+      expect(await supplies(tokenAction)).toMatchObject({
+        token1: null,
+        ergo_token2: 5000n,
+        ergo_token3: 5000n,
+        ergo_token4: 5000n,
+      });
     });
 
     /**
-     * @target should fetch total supply for wrapped tokens
+     * @target should not fetch stored tokens again and store only the missing ones
      * @scenario
-     * - tokenMap.getConfig returns multiple tokens including native ERG
-     * - tokenMap.getTokenSet returns mapping for each token
+     * - one token has a stored total supply
+     * - adapter returns only the other tokens
      * @expected
-     * - result includes native ERG total supply
-     * - result includes all custom tokens with correct wrapped total supply
+     * - adapter is asked with the stored token id and the stored value is kept
      */
-    it<TestContext>('should fetch total supply for wrapped tokens', async ({
+    it<TestContext>('should not fetch stored tokens again and store only the missing ones', async ({
       service,
-      mockExplorer,
+      tokenAction,
     }) => {
-      mockExplorer.v1.getApiV1TokensP1.mockResolvedValue({
-        emissionAmount: 5000n,
-      });
+      await tokenAction.setTotalSupplies([
+        { id: 'ergo_token2', chain: NETWORKS.ergo.key, totalSupply: 1n },
+      ]);
+      const adapter = mockAdapter(async () => [
+        { assetId: 'ergo_token3', totalSupply: 3n },
+        { assetId: 'ergo_token4', totalSupply: 4n },
+      ]);
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
 
+      await service.updateTotalSupply();
+
+      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(['ergo_token2']));
+      expect(await supplies(tokenAction)).toMatchObject({
+        ergo_token2: 1n,
+        ergo_token3: 3n,
+        ergo_token4: 4n,
+      });
+    });
+
+    /**
+     * @target should return an empty list for stored tokens after a restart
+     * @scenario
+     * - every wrapped token is stored, adapter returns nothing
+     * @expected
+     * - adapter is asked with every stored id and values are unchanged
+     */
+    it<TestContext>('should keep values after a restart where all tokens are stored', async ({
+      service,
+      tokenAction,
+    }) => {
+      await tokenAction.setTotalSupplies(
+        ergoWrapped.map((id) => ({ id, chain: NETWORKS.ergo.key, totalSupply: 7n })),
+      );
+      const adapter = mockAdapter(async () => []);
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
+
+      await service.updateTotalSupply();
+
+      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(ergoWrapped));
+      expect((await supplies(tokenAction)).ergo_token2).toBe(7n);
+    });
+
+    /**
+     * @target should not fetch tokens which have no row yet
+     * @scenario
+     * - a token of the token map has no row in the database
+     * @expected
+     * - its id is in the set passed to the adapter, so it is not fetched
+     */
+    it<TestContext>('should not fetch tokens which have no row yet', async ({
+      service,
+      dataSource,
+    }) => {
+      await dataSource.getRepository(TokenEntity).delete({ id: 'ergo_token4' });
+      const adapter = mockAdapter(async () => []);
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
+
+      await service.updateTotalSupply();
+
+      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(['ergo_token4']));
+    });
+
+    /**
+     * @target should store other chains when one chain throws
+     * @scenario
+     * - ergo adapter throws, binance adapter returns a value
+     * @expected
+     * - binance value is stored
+     */
+    it<TestContext>('should store other chains when one chain throws', async ({
+      service,
+      tokenAction,
+    }) => {
       service['adapters'] = {
-        [NETWORKS.ergo.key]: service['adapters'][NETWORKS.ergo.key],
+        [NETWORKS.ergo.key]: mockAdapter(async () => {
+          throw new Error('boom');
+        }) as any,
+        [NETWORKS.binance.key]: mockAdapter(async () => [
+          { assetId: 'binance_token2', totalSupply: 9n },
+        ]) as any,
       };
 
-      const result = await service.getAssetsTotalSupply();
+      await service.updateTotalSupply();
 
-      expect(result).toEqual(expectedErgoGetAssetsTotalSupplyResult);
+      expect((await supplies(tokenAction)).binance_token2).toBe(9n);
+    });
+
+    /**
+     * @target should not use redis for total supply
+     * @scenario
+     * - run updateTotalSupply
+     * @expected
+     * - nothing is written to redis
+     */
+    it<TestContext>('should not use redis for total supply', async ({ service }) => {
+      const adapter = mockAdapter(async () => [{ assetId: 'ergo_token2', totalSupply: 1n }]);
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
+
+      await service.updateTotalSupply();
+
+      expect(AbstractRedisService.getInstance().setToRedis).not.toHaveBeenCalled();
+    });
+
+    /**
+     * @target should schedule the total supply task
+     * @scenario
+     * - call getTasks with one adapter
+     * @expected
+     * - first task is updateTotalSupply with totalSupplyInterval, followed by adapter tasks
+     */
+    it<TestContext>('should schedule the total supply task', async ({ service }) => {
+      service['adapters'] = { [NETWORKS.ergo.key]: mockAdapter(async () => []) as any };
+
+      const tasks = service['getTasks']();
+
+      expect(tasks).toHaveLength(2);
+      expect(tasks[0].fn).toBe(service.updateTotalSupply);
+      expect(tasks[0].interval).toBe(configs.dataAggregator.totalSupplyInterval * 1000);
     });
   });
 });

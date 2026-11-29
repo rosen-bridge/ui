@@ -1,11 +1,10 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
 import { type Dependency, ServiceAction, ServiceStatus } from '@rosen-bridge/service-manager';
-import { AssetAggregator, type NetworkItem, type TotalSupply } from '@rosen-ui/asset-aggregator';
+import { AssetAggregator, type NetworkItem } from '@rosen-ui/asset-aggregator';
 import type { AssetBalance } from '@rosen-ui/asset-data-adapter';
 import { NETWORKS } from '@rosen-ui/constants';
 
 import { configs } from '../configs';
-import { TOTAL_SUPPLY_REDIS_KEY } from '../constants';
 import type { ChainChoices, ChainsKeys } from '../types';
 import {
   AbstractAssetAggregatorService,
@@ -77,7 +76,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   };
 
   /**
-   * Writes assets total-supply to the redis
+   * Stores tokens in the database, then fetches total supply of the new wrapped tokens
    *
    * @returns void
    */
@@ -105,12 +104,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
       }),
     );
 
-    const totalSupply: { [chain: string]: TotalSupply[] } =
-      (await AbstractRedisService.getInstance().getFromRedis<{
-        [chain: string]: TotalSupply[];
-      }>(TOTAL_SUPPLY_REDIS_KEY)) ?? {};
-
-    await this.assetAggregator.update(assetBalances, totalSupply);
+    await this.assetAggregator.update(assetBalances);
   };
 
   /**

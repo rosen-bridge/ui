@@ -46,6 +46,7 @@ describe('AssetAggregator', () => {
 
     // mock actions (no DB)
     aggregator.tokenAction.store = vi.fn();
+    aggregator.tokenAction.getAll = vi.fn().mockResolvedValue([]);
     aggregator.bridgedAssetAction.store = vi.fn();
     aggregator.lockedAssetAction.store = vi.fn();
     aggregator.bridgedAssetAction.keepOnly = vi.fn();
@@ -71,7 +72,7 @@ describe('AssetAggregator', () => {
     }) => {
       getLockedTokensMock.mockReturnValue([SAMPLE_TOKEN_MAP[0].ergo]);
       getBridgedTokensMock.mockReturnValue([]);
-      await assetAggregator.update({}, {});
+      await assetAggregator.update({});
       expect(assetAggregator.lockedAssetAction.store).toBeCalledWith([SAMPLE_TOKEN_MAP[0].ergo]);
       expect(assetAggregator.lockedAssetAction.keepOnly).toBeCalledWith([
         SAMPLE_TOKEN_MAP[0].ergo.tokenId,
@@ -95,7 +96,7 @@ describe('AssetAggregator', () => {
     }) => {
       getLockedTokensMock.mockReturnValue([SAMPLE_TOKEN_MAP[0].ergo]);
       getBridgedTokensMock.mockReturnValue([SAMPLE_TOKEN_MAP[0].binance]);
-      await assetAggregator.update({}, {});
+      await assetAggregator.update({});
       expect(assetAggregator.bridgedAssetAction.store).toBeCalledWith([
         SAMPLE_TOKEN_MAP[0].binance,
       ]);
@@ -124,7 +125,7 @@ describe('AssetAggregator', () => {
       getLockedTokensMock.mockReturnValue([SAMPLE_TOKEN_MAP[0].ergo, SAMPLE_TOKEN_MAP[2].binance]);
       getBridgedTokensMock.mockReturnValue([SAMPLE_TOKEN_MAP[2].ergo, SAMPLE_TOKEN_MAP[0].binance]);
 
-      await assetAggregator.update({}, {});
+      await assetAggregator.update({});
       expect(assetAggregator.bridgedAssetAction.store).toBeCalledWith([
         SAMPLE_TOKEN_MAP[2].ergo,
         SAMPLE_TOKEN_MAP[0].binance,
@@ -156,7 +157,36 @@ describe('AssetAggregator', () => {
     it<BridgedAssetTestContext>('should handle empty balance array for a token', async ({
       assetAggregator,
     }) => {
-      expect(await assetAggregator.update({ ergo: {} }, {})).toBeUndefined();
+      expect(await assetAggregator.update({ ergo: {} })).toBeUndefined();
+    });
+  });
+
+  describe('getTotalSupplies', () => {
+    /**
+     * @target should return wrapped total supplies of stored tokens grouped by chain
+     * @dependencies
+     * - assetAggregator
+     * @scenario
+     * - tokenAction.getAll returns a stored wrapped token, a token without total supply
+     *   and a token which is not in the token map
+     * - call update
+     * @expected
+     * - TokensAnalyzer is created with only the stored wrapped token, by its wrapped amount
+     */
+    it<BridgedAssetTestContext>('should return wrapped total supplies of stored tokens grouped by chain', async ({
+      assetAggregator,
+    }) => {
+      const id = '92f7cec6d682e8a0d965e6d93de66ec18933f72181c59a5d85802f0fe2afc900';
+      const wrapped = assetAggregator['tokenMap'].wrapAmount(id, 10000n, 'ergo').amount;
+      assetAggregator.tokenAction.getAll = vi.fn().mockResolvedValue([
+        { id, chain: 'ergo', totalSupply: 10000n },
+        { id: '0xce5307d968c5d298239ffb7a6b0abd31aba5712e', chain: 'binance', totalSupply: null },
+        { id: 'unknown', chain: 'ergo', totalSupply: 5n },
+      ]);
+
+      const result = await assetAggregator['getTotalSupplies']();
+
+      expect(result).toEqual({ ergo: [{ assetId: id, totalSupply: wrapped }] });
     });
   });
 

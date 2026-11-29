@@ -52,4 +52,71 @@ describe('TokenAction', () => {
       expect(stored).toHaveLength(2);
     });
   });
+
+  describe('setTotalSupplies', () => {
+    /**
+     * @target should store total supply of an existing token
+     * @scenario
+     * - store a token, call setTotalSupplies, call getAll
+     * @expected
+     * - stored token has the bigint total supply, other tokens keep null
+     */
+    it<TokenTestContext>('should store total supply of an existing token', async ({ action }) => {
+      await action.store(TokenTestData.createMultipleTokens(2));
+      await action.setTotalSupplies([
+        { id: 'tkn-1', chain: 'ergo', totalSupply: 9007199254740991n },
+      ]);
+
+      const stored = await action.getAll();
+      expect(stored.find((t) => t.id === 'tkn-1')?.totalSupply).toBe(9007199254740991n);
+      expect(stored.find((t) => t.id === 'tkn-2')?.totalSupply).toBeNull();
+    });
+
+    /**
+     * @target should keep the first stored total supply
+     * @scenario
+     * - set total supply twice for the same token
+     * @expected
+     * - first value is kept
+     */
+    it<TokenTestContext>('should keep the first stored total supply', async ({ action }) => {
+      await action.store(TokenTestData.createSingleToken());
+      await action.setTotalSupplies([{ id: 'tkn-1', chain: 'ergo', totalSupply: 10n }]);
+      await action.setTotalSupplies([{ id: 'tkn-1', chain: 'ergo', totalSupply: 20n }]);
+
+      expect((await action.getAll())[0].totalSupply).toBe(10n);
+    });
+
+    /**
+     * @target should skip tokens that do not exist
+     * @scenario
+     * - set total supply for a token which is not stored
+     * @expected
+     * - no error and no row is created
+     */
+    it<TokenTestContext>('should skip tokens that do not exist', async ({ action }) => {
+      await action.setTotalSupplies([{ id: 'missing', chain: 'ergo', totalSupply: 10n }]);
+
+      expect(await action.getAll()).toHaveLength(0);
+    });
+
+    /**
+     * @target should keep total supply when the token is stored again
+     * @scenario
+     * - set total supply, then store the token again without totalSupply (as updateTokens does)
+     * @expected
+     * - total supply is kept
+     */
+    it<TokenTestContext>('should keep total supply when the token is stored again', async ({
+      action,
+    }) => {
+      await action.store(TokenTestData.createSingleToken());
+      await action.setTotalSupplies([{ id: 'tkn-1', chain: 'ergo', totalSupply: 10n }]);
+      await action.store(TokenTestData.createSingleToken({ name: 'Renamed' }));
+
+      const [token] = await action.getAll();
+      expect(token.name).toBe('Renamed');
+      expect(token.totalSupply).toBe(10n);
+    });
+  });
 });

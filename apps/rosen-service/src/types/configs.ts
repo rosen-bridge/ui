@@ -75,6 +75,7 @@ export interface HealthCheckLogging {
 
 export interface DataAggregator {
   interval: number;
+  totalSupplyInterval: number;
 }
 
 export interface TokenMap {
