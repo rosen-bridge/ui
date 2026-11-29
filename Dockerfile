@@ -22,18 +22,16 @@ ENV SERVICE_PORT=8080
 ENV APP_NAME=guard
 ENTRYPOINT ["bash", "entrypoint.sh"]
 
-FROM node:22.18 AS prepare
+FROM node:24.22 AS prepare
 ARG APP_NAME
 WORKDIR /app
 COPY . .
-RUN --mount=type=cache,target=/root/.npm npm i -g npm@11.6.2
 RUN TURBO_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/turbo'].version") && \
     npx --yes turbo@$TURBO_VERSION prune @rosen-bridge/${APP_NAME} --docker
 
-FROM node:22.18 AS builder
+FROM node:24.22 AS builder
 ARG APP_NAME
 WORKDIR /app
-RUN --mount=type=cache,target=/root/.npm npm i -g npm@11.6.2
 COPY --from=prepare /app/out/json/ .
 COPY --from=prepare /app/out/package-lock.json ./package-lock.json
 RUN --mount=type=cache,target=/root/.npm npm install
@@ -42,7 +40,7 @@ RUN npm run bootstrap --workspace=@rosen-bridge/${APP_NAME} && \
     mkdir -p /tmp/dist && \
     find . -type d -name "dist" -not -path "*/node_modules/*" -exec cp --parents -r {} /tmp/dist/ \;
 
-FROM node:22.18 AS rosen-service
+FROM node:24.22 AS rosen-service
 ARG APP_NAME
 LABEL maintainer="rosen-bridge team <team@rosen.tech>"
 LABEL description="Docker image for the rosen-service owned by rosen-bridge organization."
@@ -51,7 +49,6 @@ RUN adduser --disabled-password --home /app --gecos "ErgoPlatform" ergo && \
     install -m 0740 -o ergo -g ergo -d /app/apps/${APP_NAME}/logs \
     && chown -R ergo:ergo /app/ && umask 0077
 
-RUN --mount=type=cache,target=/root/.npm npm i -g npm@11.6.2
 WORKDIR /app
 
 COPY --from=prepare --chown=ergo:ergo /app/out/package-lock.json ./package-lock.json

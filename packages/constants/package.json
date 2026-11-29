@@ -18,7 +18,7 @@
     "type-check": "tsc --noEmit"
   },
   "engines": {
-    "node": ">=22.18.0",
-    "npm": "11.6.2"
+    "node": "^24.22.3",
+    "npm": "^11.19.1"
   }
 }

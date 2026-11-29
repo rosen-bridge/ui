@@ -29,7 +29,7 @@
     "@rosen-ui/rosen-statistics-entity": "^0.5.1"
   },
   "engines": {
-    "node": ">=22.18.0",
-    "npm": "11.6.2"
+    "node": "^24.22.3",
+    "npm": "^11.19.1"
   }
 }

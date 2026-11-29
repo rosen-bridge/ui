@@ -46,9 +46,6 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Setup npm ${{ vars.NPM_VERSION }}
-        run: npm i -g npm@${{ vars.NPM_VERSION }}
-
       - name: Setup rosen-service Configs
         run: |
           npx @rosen-bridge/cli@${{ vars.ROSEN_CLI_VERSION || 'latest' }} download-assets -c ${{ vars.RELEASE_NAME }} ${{ vars.RELEASE_TAG }} -o ./apps/rosen-service/config/
