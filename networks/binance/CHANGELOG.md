@@ -1,5 +1,13 @@
 # @rosen-network/binance
 
+## 0.5.2
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/base@0.6.2
+  - @rosen-network/evm@0.4.2
+
 ## 0.5.1
 
 ### Patch Changes

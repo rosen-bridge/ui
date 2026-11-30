@@ -1,5 +1,14 @@
 # @rosen-bridge/guard-app
 
+## 4.5.5
+
+### Patch Changes
+
+- Upgrade Next.js to 16.4.6 to address security vulnerabilities
+- Update dependencies
+  - @rosen-bridge/ui-kit@6.3.1
+  - @rosen-ui/utils@1.3.0
+
 ## 4.5.4
 
 ### Patch Changes
