@@ -1,5 +1,13 @@
 # @rosen-ui/my-doge-wallet
 
+## 1.1.16
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/doge@0.5.2
+  - @rosen-ui/wallet-api@3.2.5
+
 ## 1.1.15
 
 ### Patch Changes

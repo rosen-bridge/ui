@@ -1,5 +1,14 @@
 # @rosen-ui/xverse-wallet
 
+## 0.5.7
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/bitcoin@3.0.2
+  - @rosen-network/bitcoin-runes@2.0.2
+  - @rosen-ui/wallet-api@3.2.5
+
 ## 0.5.6
 
 ### Patch Changes

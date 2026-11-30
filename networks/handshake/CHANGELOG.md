@@ -1,5 +1,12 @@
 # @rosen-network/handshake
 
+## 0.2.1
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/base@0.6.2
+
 ## 0.2.0
 
 ### Minor Changes

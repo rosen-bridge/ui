@@ -1,5 +1,12 @@
 # @rosen-network/ergo
 
+## 3.0.2
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/base@0.6.2
+
 ## 3.0.1
 
 ### Patch Changes
