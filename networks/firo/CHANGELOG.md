@@ -1,5 +1,13 @@
 # @rosen-network/firo
 
+## 0.2.2
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/base@0.6.2
+  - @rosen-ui/utils@1.3.0
+
 ## 0.2.1
 
 ### Patch Changes

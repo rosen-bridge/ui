@@ -1,5 +1,13 @@
 # @rosen-network/bitcoin
 
+## 3.0.2
+
+### Patch Changes
+
+- Upgrade bitcoinjs-lib to v6.1.10 to address a critical security vulnerability
+- Update dependencies
+  - @rosen-network/base@0.6.2
+
 ## 3.0.1
 
 ### Patch Changes

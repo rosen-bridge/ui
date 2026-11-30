@@ -1,5 +1,11 @@
 # @rosen-network/evm
 
+## 0.4.2
+
+### Patch Changes
+
+- Patch ethers to ignore invalid EIP-7702 authorization tuples instead of failing to fetch the whole block
+
 ## 0.4.1
 
 ### Patch Changes

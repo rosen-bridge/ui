@@ -1,5 +1,14 @@
 # @rosen-ui/eternl-wallet
 
+## 3.1.14
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/cardano@3.0.2
+  - @rosen-ui/utils@1.3.0
+  - @rosen-ui/wallet-api@3.2.5
+
 ## 3.1.13
 
 ### Patch Changes

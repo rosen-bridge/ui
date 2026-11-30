@@ -1,5 +1,12 @@
 # @rosen-ui/rosen-statistics-entity
 
+## 0.5.2
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/asset-aggregator@0.2.2
+
 ## 0.5.1
 
 ### Patch Changes
