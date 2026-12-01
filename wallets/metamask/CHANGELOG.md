@@ -1,5 +1,16 @@
 # @rosen-ui/metamask-wallet
 
+## 2.2.8
+
+### Patch Changes
+
+- Patch ethers to ignore invalid EIP-7702 authorization tuples instead of failing to fetch the whole block
+- Update dependencies
+  - @rosen-network/binance@0.5.2
+  - @rosen-network/ethereum@0.5.2
+  - @rosen-network/evm@0.4.2
+  - @rosen-ui/wallet-api@3.2.5
+
 ## 2.2.7
 
 ### Patch Changes

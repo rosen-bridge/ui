@@ -1,5 +1,11 @@
 # @rosen-ui/asset-aggregator
 
+## 0.2.2
+
+### Patch Changes
+
+- Store tokens whose significant decimals is 0 instead of skipping them
+
 ## 0.2.1
 
 ### Patch Changes

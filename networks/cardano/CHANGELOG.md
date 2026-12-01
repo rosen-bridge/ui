@@ -1,5 +1,14 @@
 # @rosen-network/cardano
 
+## 3.0.2
+
+### Patch Changes
+
+- Authenticate Koios requests with the new required `CARDANO_KOIOS_TOKEN` environment variable to avoid rate limits
+- Update dependencies
+  - @rosen-network/base@0.6.2
+  - @rosen-ui/utils@1.3.0
+
 ## 3.0.1
 
 ### Patch Changes

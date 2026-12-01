@@ -85,12 +85,14 @@ export const env = createEnv({
     SENTRY_ORG: z.optional(z.string()),
     SENTRY_PROJECT: z.optional(z.string()),
     SENTRY_AUTH_TOKEN: z.optional(z.string()),
+    SENTRY_URL: z.optional(z.string()),
 
     DISCORD_NOTIFICATION_WEBHOOK_URL: z.optional(z.string()),
 
     IGNORE_TOKEN_ICONS: jsonEnv(z.array(z.string())),
 
     CARDANO_KOIOS_API: z.url(),
+    CARDANO_KOIOS_TOKEN: z.optional(z.string().check(z.minLength(1))),
     ERGO_EXPLORER_API: z.url(),
     BITCOIN_ESPLORA_API: z.url(),
     DOGE_BLOCKCYPHER_API: z.url(),
@@ -143,12 +145,14 @@ export const env = createEnv({
     SENTRY_ORG: process.env.SENTRY_ORG,
     SENTRY_PROJECT: process.env.SENTRY_PROJECT,
     SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+    SENTRY_URL: process.env.SENTRY_URL,
 
     DISCORD_NOTIFICATION_WEBHOOK_URL: process.env.DISCORD_NOTIFICATION_WEBHOOK_URL,
 
     IGNORE_TOKEN_ICONS: process.env.IGNORE_TOKEN_ICONS,
 
     CARDANO_KOIOS_API: process.env.CARDANO_KOIOS_API,
+    CARDANO_KOIOS_TOKEN: process.env.CARDANO_KOIOS_TOKEN,
     ERGO_EXPLORER_API: process.env.ERGO_EXPLORER_API,
     BITCOIN_ESPLORA_API: process.env.BITCOIN_ESPLORA_API,
     DOGE_BLOCKCYPHER_API: process.env.DOGE_BLOCKCYPHER_API,

@@ -1,5 +1,16 @@
 # @rosen-bridge/rosen-service
 
+## 5.1.1
+
+### Patch Changes
+
+- Patch ethers to ignore invalid EIP-7702 authorization tuples instead of failing to fetch the whole block
+- Update dependencies
+  - @rosen-ui/asset-aggregator@0.2.2
+  - @rosen-ui/asset-data-adapter@0.5.1
+  - @rosen-ui/data-source@0.4.2
+  - @rosen-ui/rosen-statistics@0.1.2
+
 ## 5.1.0
 
 ### Minor Changes

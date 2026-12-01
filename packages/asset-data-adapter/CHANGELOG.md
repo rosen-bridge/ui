@@ -1,5 +1,12 @@
 # @rosen-ui/asset-data-adapter
 
+## 0.5.1
+
+### Patch Changes
+
+- Patch ethers to ignore invalid EIP-7702 authorization tuples instead of failing to fetch the whole block
+- Store zero-balance tokens as an empty balance list
+
 ## 0.5.0
 
 ### Minor Changes

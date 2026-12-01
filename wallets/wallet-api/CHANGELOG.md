@@ -1,5 +1,12 @@
 # @rosen-ui/wallet-api
 
+## 3.2.5
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/base@0.6.2
+
 ## 3.2.4
 
 ### Patch Changes
