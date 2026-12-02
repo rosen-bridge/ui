@@ -56,6 +56,8 @@ describe('TokenAction', () => {
   describe('setTotalSupplies', () => {
     /**
      * @target should store total supply of an existing token
+     * @dependencies
+     * - database (TokenEntity records stored via TokenAction.store)
      * @scenario
      * - store a token, call setTotalSupplies, call getAll
      * @expected
@@ -74,6 +76,8 @@ describe('TokenAction', () => {
 
     /**
      * @target should keep the first stored total supply
+     * @dependencies
+     * - database (TokenEntity records stored via TokenAction.store)
      * @scenario
      * - set total supply twice for the same token
      * @expected
@@ -89,6 +93,8 @@ describe('TokenAction', () => {
 
     /**
      * @target should skip tokens that do not exist
+     * @dependencies
+     * - database
      * @scenario
      * - set total supply for a token which is not stored
      * @expected
@@ -102,6 +108,8 @@ describe('TokenAction', () => {
 
     /**
      * @target should keep total supply when the token is stored again
+     * @dependencies
+     * - database (TokenEntity records stored via TokenAction.store)
      * @scenario
      * - set total supply, then store the token again without totalSupply (as updateTokens does)
      * @expected
