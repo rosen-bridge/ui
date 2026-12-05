@@ -144,17 +144,17 @@ export abstract class Wallet<Config extends WalletConfig = WalletConfig> {
 
     await this.requireConnection();
 
-    let raw: bigint | number | string | undefined | null;
+    let amount: bigint;
 
     try {
-      raw = await this.fetchBalance(token);
+      const raw = await this.fetchBalance(token);
+
+      if (!raw) return 0n;
+
+      amount = BigInt(raw);
     } catch (error) {
       throw new BalanceFetchError(this.name, error);
     }
-
-    if (!raw) return 0n;
-
-    const amount = BigInt(raw);
 
     if (!amount) return 0n;
 
