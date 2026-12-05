@@ -10,36 +10,36 @@ import {
   submitTransaction as submitTransactionCore,
 } from '@rosen-network/doge';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'doge:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'doge:generateLockTx',
 });
 
-export const getAddressBalance = wrap(getAddressBalanceCore, {
+export const getAddressBalance = toSafeAction(getAddressBalanceCore, {
   cache: 3000,
   traceKey: 'doge:getAddressBalance',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(getTokenMap), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   traceKey: 'doge:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'doge:getMinTransfer',
 });
 
-export const submitTransaction = wrap(submitTransactionCore, {
+export const submitTransaction = toSafeAction(submitTransactionCore, {
   traceKey: 'doge:submitTransaction',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'doge:validateAddress',
 });

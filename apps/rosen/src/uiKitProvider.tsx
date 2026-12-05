@@ -17,7 +17,7 @@ import { batch } from '@rosen-ui/utils';
 
 import { Actions } from './app/(main)/Actions';
 import { getTokensByIds } from './backend/tokens/actions';
-import { unwrap } from './safeServerAction';
+import { fromSafeAction } from './safeServerAction';
 
 declare module '@rosen-bridge/ui-kit' {
   interface ColorOverrides extends Record<DefaultColor, true> {
@@ -38,7 +38,7 @@ declare module '@rosen-bridge/ui-kit' {
 }
 
 const resolveToken: TokenProps['resolver'] = batch<string, TokenMeta>(async (ids) => {
-  const data = await unwrap(getTokensByIds)(ids);
+  const data = await fromSafeAction(getTokensByIds)(ids);
 
   const result: Record<string, TokenMeta> = {};
 

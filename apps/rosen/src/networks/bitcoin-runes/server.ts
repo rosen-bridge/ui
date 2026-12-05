@@ -9,31 +9,31 @@ import {
   submitTransaction as submitTransactionCore,
 } from '@rosen-network/bitcoin-runes';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'bitcoin-runes:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'bitcoin-runes:generateLockTx',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(), {
   traceKey: 'bitcoin-runes:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'bitcoin-runes:getMinTransfer',
 });
 
-export const submitTransaction = wrap(submitTransactionCore, {
+export const submitTransaction = toSafeAction(submitTransactionCore, {
   traceKey: 'bitcoin-runes:submitTransaction',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'bitcoin-runes:validateAddress',
 });
