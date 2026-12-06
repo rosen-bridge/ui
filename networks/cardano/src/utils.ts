@@ -368,7 +368,10 @@ export function fromWasmValue(value: wasm.Value): Value {
 }
 
 export const getHeight = async (): Promise<number> => {
-  const cardanoKoiosClient = cardanoKoiosClientFactory(process.env.CARDANO_KOIOS_API!);
+  const cardanoKoiosClient = cardanoKoiosClientFactory(
+    process.env.CARDANO_KOIOS_API!,
+    process.env.CARDANO_KOIOS_TOKEN,
+  );
 
   const height = (await cardanoKoiosClient.tip())[0].block_no!;
 
