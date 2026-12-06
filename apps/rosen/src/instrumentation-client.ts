@@ -4,6 +4,7 @@ import { env } from '@/env';
 
 Sentry.init({
   dsn: env.NEXT_PUBLIC_SENTRY_DSN,
+  denyUrls: [/^((chrome|moz|safari(-web)?)-extension|webkit-masked-url):\/\//i],
   integrations: [Sentry.replayIntegration()],
   tracesSampleRate: 1,
   replaysSessionSampleRate: 0.1,
