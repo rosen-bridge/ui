@@ -7,23 +7,23 @@ import {
   getMinTransferCreator,
 } from '@rosen-network/firo';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'firo:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore, {
+export const generateLockTx = toSafeAction(generateLockTxCore, {
   traceKey: 'firo:generateLockTx',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'firo:getMinTransfer',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'firo:validateAddress',
 });

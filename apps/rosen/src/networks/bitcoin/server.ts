@@ -10,36 +10,36 @@ import {
   submitTransaction as submitTransactionCore,
 } from '@rosen-network/bitcoin';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'bitcoin:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'bitcoin:generateLockTx',
 });
 
-export const getAddressBalance = wrap(getAddressBalanceCore, {
+export const getAddressBalance = toSafeAction(getAddressBalanceCore, {
   cache: 3000,
   traceKey: 'bitcoin:getAddressBalance',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(getTokenMap), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   traceKey: 'bitcoin:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'bitcoin:getMinTransfer',
 });
 
-export const submitTransaction = wrap(submitTransactionCore, {
+export const submitTransaction = toSafeAction(submitTransactionCore, {
   traceKey: 'bitcoin:submitTransaction',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'bitcoin:validateAddress',
 });

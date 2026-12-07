@@ -1,165 +1,173 @@
-/**
- * TODO: remove the inline Biome comment
- * local:ergo/rosen-bridge/ui#441
- */
-/** biome-ignore-all lint/suspicious/noExplicitAny: Use a better type */
-
 import { addKnownErrorConstructor, deserializeError, serializeError } from 'serialize-error';
 import type { ZodType } from 'zod';
 
 import JsonBigInt from '@rosen-bridge/json-bigint';
 
-type AsyncFunction = (...args: any[]) => Promise<any>;
+export type SafeResponse<Result> =
+  | {
+      ok: true;
+      result: Result;
+      cache?: number;
+    }
+  | {
+      ok: false;
+      error: unknown;
+    };
 
-type CreateSafeActionConfig = {
-  errors?: Record<string, new (...args: any[]) => Error>;
-  deserializeError?: (error: any) => Error;
-  serializeError?: (error: unknown) => any;
-  onError?: (error: unknown, traceKey?: string, args?: any[]) => Promise<void>;
-};
+export type SafeAction<Args extends unknown[], Result> = (
+  ...args: Args
+) => Promise<SafeResponse<Result>>;
 
-type WrapOptions = {
+type AnySafeAction = SafeAction<never[], unknown>;
+
+type UnsafeAction<Action> =
+  Action extends SafeAction<infer Args, infer Result> ? (...args: Args) => Promise<Result> : never;
+
+type FromSafeAction<Input> = Input extends AnySafeAction
+  ? UnsafeAction<Input>
+  : { [Name in keyof Input]: UnsafeAction<Input[Name]> };
+
+type SafeActionOptions = {
   cache?: number;
   schema?: ZodType;
   traceKey?: string;
 };
 
-type Wrap = <Action extends AsyncFunction>(
-  action: Action,
-  options?: WrapOptions,
-) => (...args: Parameters<Action>) => WrapResult<Action>;
-
-type WrapResult<Action extends AsyncFunction> = Promise<{
-  cache?: number;
-  result?: Awaited<ReturnType<Action>>;
-  serializedError?: any;
-  traceKey?: string;
-}>;
-
-type Unwrap = <Action extends ReturnType<Wrap>>(
-  action: Action,
-) => (...args: Parameters<Action>) => UnwrapResult<Action>;
-
-type UnwrapResult<Action extends ReturnType<Wrap>> = Promise<
-  NonNullable<Awaited<ReturnType<Action>>['result']>
->;
-
-type UnwrapFromObject = <T extends Record<string, ReturnType<Wrap>>>(
-  obj: T,
-) => {
-  [K in keyof T]: (...args: Parameters<T[K]>) => UnwrapResult<T[K]>;
+type CreateSafeActionConfig = {
+  cacheSize?: number;
+  errors?: Record<string, new (...args: never[]) => Error>;
+  deserializeError?: (error: unknown) => Error;
+  serializeError?: (error: unknown) => unknown;
+  onError?: (error: unknown, traceKey?: string, args?: unknown[]) => unknown;
 };
 
-const DEFAULT_CONFIG: Partial<CreateSafeActionConfig> = {
-  errors: {},
-  deserializeError(error) {
-    return deserializeError(error);
-  },
-  serializeError(error) {
-    return serializeError(error);
-  },
+const createStore = <T>(size: number) => {
+  const entries = new Map<string, { promise: Promise<T>; expiresAt: number }>();
+
+  return (key: string, run: () => Promise<T>, ttl: (value: T) => number | undefined) => {
+    const hit = entries.get(key);
+
+    if (hit && hit.expiresAt > Date.now()) return hit.promise;
+
+    const entry = {
+      promise: run(),
+      expiresAt: Infinity,
+    };
+
+    entries.delete(key);
+
+    entries.set(key, entry);
+
+    if (entries.size > size) {
+      const [oldest] = entries.keys();
+      entries.delete(oldest);
+    }
+
+    const settle = (keep = 0) => {
+      if (entries.get(key) !== entry) return;
+      if (keep > 0) entry.expiresAt = Date.now() + keep;
+      else entries.delete(key);
+    };
+
+    entry.promise.then(
+      (value) => settle(ttl(value)),
+      () => settle(),
+    );
+
+    return entry.promise;
+  };
 };
 
-export const createSafeAction = (config: CreateSafeActionConfig) => {
-  config = Object.assign({}, DEFAULT_CONFIG, config);
+type Store<T> = ReturnType<typeof createStore<T>>;
 
-  const actions = new Map<AsyncFunction, number>();
-
-  const caches: Record<
-    string,
-    {
-      cache?: number;
-      initiated?: boolean;
-      promise: Promise<Awaited<ReturnType<AsyncFunction>>>;
-      timestamp?: number;
-    }
-  > = {};
-
-  Object.entries(config.errors!).forEach(([name, ErrorClass]) => {
-    // minification renames classes, so restore the name used on deserialization
-    if (ErrorClass.name !== name) {
-      Object.defineProperty(ErrorClass, 'name', { value: name });
-    }
-
+export const createSafeAction = ({
+  cacheSize = 1000,
+  errors = {},
+  deserializeError: deserialize = deserializeError,
+  serializeError: serialize = serializeError,
+  onError,
+}: CreateSafeActionConfig) => {
+  for (const [name, ErrorClass] of Object.entries(errors)) {
+    Object.defineProperty(ErrorClass, 'name', { value: name });
     try {
-      addKnownErrorConstructor(ErrorClass);
+      addKnownErrorConstructor(ErrorClass as never);
     } catch {
       // already registered
     }
-  });
+  }
 
-  const wrap: Wrap = (action, options) => {
-    return async (...args) => {
+  const toSafeAction = <Args extends unknown[], Result>(
+    action: (...args: Args) => Promise<Result>,
+    { cache, schema, traceKey }: SafeActionOptions = {},
+  ): SafeAction<Args, Awaited<Result>> => {
+    const store = cache ? createStore<{ result: Awaited<Result>; at: number }>(cacheSize) : null;
+
+    const run = async (args: Args) => {
       try {
-        const validation = options?.schema?.safeParse(args);
-
-        if (validation && !validation.success) throw validation.error;
-
-        return {
-          cache: options?.cache,
-          result: structuredClone(await action(...args)),
-          traceKey: options?.traceKey,
-        };
-      } catch (error: unknown) {
-        await config.onError?.(error, options?.traceKey, args);
-        return {
-          serializedError: config.serializeError?.(error),
-          traceKey: options?.traceKey,
-        };
-      }
-    };
-  };
-
-  const unwrap: Unwrap = (action) => {
-    if (!actions.has(action)) {
-      actions.set(action, Math.random());
-    }
-
-    return async (...args) => {
-      const key = JsonBigInt.stringify({ action: actions.get(action), args });
-
-      const isInCache = key in caches;
-
-      const isInitiated = caches[key]?.initiated;
-
-      const isExpired = Date.now() >= (caches[key]?.timestamp || 0) + (caches[key]?.cache || 0);
-
-      if (!isInCache || (isInitiated && isExpired)) {
-        caches[key] = Object.assign({}, caches[key], {
-          timestamp: Date.now(),
-          promise: action(...args),
-        });
-      }
-
-      const unwrapResult = await caches[key].promise;
-
-      if (unwrapResult.serializedError) {
-        delete caches[key];
-
-        const error = config.deserializeError?.(unwrapResult.serializedError);
-
-        await config.onError?.(error, unwrapResult.traceKey, args);
-
+        const input = schema ? (schema.parse(args) as Args) : args;
+        return { result: structuredClone(await action(...input)), at: Date.now() };
+      } catch (error) {
+        try {
+          await onError?.(error, traceKey, args);
+        } catch {
+          // a failing reporter must not replace the original error
+        }
         throw error;
       }
+    };
 
-      caches[key].cache = unwrapResult.cache;
-
-      caches[key].initiated = true;
-
-      return unwrapResult.result;
+    return async (...args) => {
+      try {
+        const { result, at } = store
+          ? await store(
+              JsonBigInt.stringify(args),
+              () => run(args),
+              () => cache,
+            )
+          : await run(args);
+        return {
+          ok: true,
+          result,
+          cache: cache && cache - (Date.now() - at),
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: serialize(error),
+        };
+      }
     };
   };
 
-  const unwrapFromObject: UnwrapFromObject = (obj) => {
-    const result = {} as any;
+  const stores = new WeakMap<AnySafeAction, Store<SafeResponse<unknown>>>();
 
-    for (const key in obj) {
-      result[key] = unwrap(obj[key]);
+  const fromSafeAction = <Input extends AnySafeAction | Record<string, AnySafeAction>>(
+    input: Input,
+  ): FromSafeAction<Input> => {
+    if (typeof input !== 'function') {
+      return Object.fromEntries(
+        Object.entries(input).map(([name, action]) => [name, fromSafeAction(action)]),
+      ) as FromSafeAction<Input>;
     }
 
-    return result;
+    const action = input as SafeAction<unknown[], unknown>;
+
+    const store = stores.get(action) ?? createStore(cacheSize);
+
+    stores.set(action, store);
+
+    return (async (...args: unknown[]) => {
+      const response = await store(
+        JsonBigInt.stringify(args),
+        () => action(...args),
+        (value) => (value?.ok ? value.cache : 0),
+      );
+
+      if (response.ok) return response.result;
+
+      throw deserialize(response.error);
+    }) as FromSafeAction<Input>;
   };
 
-  return { wrap, unwrap, unwrapFromObject };
+  return { toSafeAction, fromSafeAction };
 };

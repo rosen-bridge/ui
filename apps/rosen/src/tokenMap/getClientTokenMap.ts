@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import { TokenMap } from '@rosen-bridge/tokens';
 
 import { env } from '@/env';
-import { unwrap } from '@/safeServerAction';
+import { fromSafeAction } from '@/safeServerAction';
 
 import { getOnChainRosenTokensWithCache } from './getOnChainRosenTokens';
 
@@ -19,7 +19,7 @@ let tokenMap: TokenMap;
  */
 export const getTokenMap = async () => {
   if (env.NEXT_PUBLIC_USE_OCTM) {
-    const storedTokenMap = await unwrap(getOnChainRosenTokensWithCache)();
+    const storedTokenMap = await fromSafeAction(getOnChainRosenTokensWithCache)();
 
     if (!tokenMap) {
       tokenMap = new TokenMap();
