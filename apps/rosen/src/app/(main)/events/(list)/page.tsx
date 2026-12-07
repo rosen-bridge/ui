@@ -152,8 +152,8 @@ const Page = () => {
                     id: item.eventId,
                     status: item.flows > 1 ? 'MULTIPLE_FLOWS' : eventStatusParser(item.status),
                     toChain: item.toChain,
-                    token: item.lockToken?.id,
-                    unit: item?.lockToken?.name,
+                    token: item.originalToken?.id,
+                    unit: item.originalToken?.name,
                     timestamp: item.timestamp ?? undefined,
                   }}
                   onClick={() => collection.setFragment(item.id.toString())}

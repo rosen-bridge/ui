@@ -78,7 +78,7 @@ const Content = ({ value }: SidebarProps) => {
       toAddressUrl: getAddressUrl(data?.toChain, data?.toAddress),
       toChain: data?.toChain,
       timestamp: data?.timestamp ?? undefined,
-      token: data?.lockToken?.id,
+      token: data?.originalToken?.id,
     };
 
     if (result.status !== 'FRAUD') {

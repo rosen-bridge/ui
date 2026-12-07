@@ -116,7 +116,7 @@ export const Overview = ({
       </Columns>
       <Columns count={3} width="320px" gap="24px">
         <Label label="Token" orientation={labelOrientation}>
-          <Token loading={isLoading} value={data?.lockToken?.id} variant={tokenVariant} />
+          <Token loading={isLoading} value={data?.originalToken?.id} variant={tokenVariant} />
         </Label>
         <Label label="Amount" orientation={labelOrientation}>
           <Amount

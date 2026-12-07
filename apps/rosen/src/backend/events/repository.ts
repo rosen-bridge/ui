@@ -37,6 +37,7 @@ const guardStatusChangedRepository = dataSource.getRepository(GuardStatusChanged
 
 type EventListRow = EventListViewEntity & {
   lockToken: TokenEntity | null;
+  originalToken: TokenEntity | null;
   statusOverride: EventStatusOverrideEntity | null;
 };
 
@@ -52,6 +53,7 @@ type EventListItem = Omit<
   | 'bridgeFeeWithDecimal'
 > & {
   lockToken: TokenEntity | null;
+  originalToken: TokenEntity | null;
   status: EventStatusValue;
   fromChain: Network;
   toChain: Network;
@@ -67,7 +69,7 @@ type EventStatus = `${EventListViewStatus}`;
 type EventStatusValue = EventStatus | EventStatusOverrideEntity;
 
 type EventDetailsRow = EventListViewEntity &
-  Pick<EventListRow, 'lockToken' | 'statusOverride'> & {
+  Pick<EventListRow, 'lockToken' | 'originalToken' | 'statusOverride'> & {
     totalFee: string;
   };
 
@@ -158,7 +160,12 @@ export const getEvents = async (filters: Filter): Promise<EventListItemWithTotal
   const queryBuilder = eventListViewRepository
     .createQueryBuilder('elve')
     .leftJoin(TokenEntity, 'te', 'te.id = elve.lockTokenId')
-    .select(['elve.*', 'to_jsonb(te) AS "lockToken"'])
+    .leftJoin(
+      TokenEntity,
+      'ote',
+      'ote.ergoSideTokenId = te.ergoSideTokenId AND ote.isResident = true',
+    )
+    .select(['elve.*', 'to_jsonb(te) AS "lockToken"', 'to_jsonb(ote) AS "originalToken"'])
     .addSelect(selectStatusOverride, 'statusOverride')
     .where(where)
     .andWhere((qb) => {
@@ -217,9 +224,15 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
   const events = await eventListViewRepository
     .createQueryBuilder('elve')
     .leftJoin(TokenEntity, 'te', 'te.id = elve.lockTokenId')
+    .leftJoin(
+      TokenEntity,
+      'ote',
+      'ote.ergoSideTokenId = te.ergoSideTokenId AND ote.isResident = true',
+    )
     .select([
       'elve.*',
       'to_jsonb(te) AS "lockToken"',
+      'to_jsonb(ote) AS "originalToken"',
       'CAST(elve.bridgeFee AS NUMERIC) + CAST(elve.networkFee AS NUMERIC) AS "totalFee"',
     ])
     .addSelect(selectStatusOverride, 'statusOverride')
@@ -227,15 +240,6 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
     .getRawMany<EventDetailsRow>();
 
   if (!events.length) throw new NotFoundError(`Event with id [${id}] not found`);
-
-  const ergoSideTokenIds = events.map((event) => event.lockToken?.ergoSideTokenId).filter(Boolean);
-
-  const tokens = await tokenRepository.findBy({
-    isResident: true,
-    ergoSideTokenId: In(ergoSideTokenIds),
-  });
-
-  const tokensByErgoSideTokenId = new Map(tokens.map((token) => [token.ergoSideTokenId, token]));
 
   const result = events.map(async (row) => {
     const {
@@ -250,16 +254,14 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
 
     if (!event.lockToken) throw new Error(`Event [${event.eventId}] has no lock token`);
 
-    const token = tokensByErgoSideTokenId.get(event.lockToken.ergoSideTokenId);
-
-    if (!token) {
-      throw new Error(`Lock token for event [${event.eventId}] not found in the token table`);
+    if (!event.originalToken) {
+      throw new Error(`Original token for event [${event.eventId}] not found in the token table`);
     }
 
     const price =
       event.timestamp === null
         ? undefined
-        : await tokenPriceAction.getLatestTokenPrice(token.id, event.timestamp);
+        : await tokenPriceAction.getLatestTokenPrice(event.originalToken.id, event.timestamp);
 
     const status = statusOverride ?? event.status;
 

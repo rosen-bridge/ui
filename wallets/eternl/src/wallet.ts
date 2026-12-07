@@ -1,9 +1,11 @@
 import type { RosenChainToken } from '@rosen-bridge/tokens';
+import type { CipWalletApi, EncodedTxOut } from '@rosen-network/cardano';
 import { CardanoNetwork } from '@rosen-network/cardano/dist/client';
 import { NETWORKS } from '@rosen-ui/constants';
 import type { Network } from '@rosen-ui/types';
 import { hexToCbor } from '@rosen-ui/utils';
 import {
+  InteractionError,
   SubmitTransactionError,
   UnsupportedChainError,
   UserDeniedTransactionSignatureError,
@@ -76,11 +78,23 @@ export class EtrnlWallet extends Wallet<EtrnlWalletConfig> {
       throw new UnsupportedChainError(this.name, this.currentChain);
     }
 
-    const wallet = await this.api.enable();
+    let wallet: CipWalletApi;
+
+    try {
+      wallet = await this.api.enable();
+    } catch (error) {
+      throw new InteractionError(this.name, error);
+    }
 
     const userAddress = await this.getAddress();
 
-    const walletUtxos = await wallet.getUtxos();
+    let walletUtxos: EncodedTxOut[] | undefined;
+
+    try {
+      walletUtxos = await wallet.getUtxos();
+    } catch (error) {
+      throw new UtxoFetchError(this.name, error);
+    }
 
     if (!walletUtxos) throw new UtxoFetchError(this.name);
 

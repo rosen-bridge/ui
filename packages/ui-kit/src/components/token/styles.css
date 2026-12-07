@@ -5,6 +5,7 @@
   gap: 0.5em;
   font-size: inherit;
   min-width: 0;
+  position: relative;
 }
 
 .RosenToken[data-variant='reverse'] {
