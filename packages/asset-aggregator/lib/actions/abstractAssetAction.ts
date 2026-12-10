@@ -1,5 +1,5 @@
 import { type AbstractLogger, DummyLogger } from '@rosen-bridge/abstract-logger';
-import { type DataSource, In, Not, type Repository } from '@rosen-bridge/extended-typeorm';
+import type { DataSource, Repository } from '@rosen-bridge/extended-typeorm';
 import JsonBigInt from '@rosen-bridge/json-bigint';
 
 import { DELETE_CHUNK_SIZE } from '../constants';
@@ -25,33 +25,50 @@ export abstract class AbstractAssetAction<Entity extends AbstractAssetEntity> {
   };
 
   /**
-   * Deletes tokens in chunks for efficiency.
-   * @param tokenIds array of tokenIds to delete
+   * Returns the property names of the entity primary key columns
+   * (`tokenId` + `address` for locked assets, `tokenId` + `chain` for bridged assets)
    */
-  protected async deleteInChunks(tokenIds: string[]) {
-    let offset = 0;
-    while (offset < tokenIds.length) {
-      const chunk = tokenIds.slice(offset, offset + DELETE_CHUNK_SIZE);
-      await this.repository.delete({ tokenId: In(chunk) });
-      offset += DELETE_CHUNK_SIZE;
-    }
-    if (tokenIds.length) this.logger.debug(`Deleted tokens ${tokenIds} from the database`);
+  protected get keyColumns(): string[] {
+    return this.repository.metadata.primaryColumns.map((column) => column.propertyName);
   }
 
   /**
-   * Removes all items from the array except the ones with the specified excludeTokenIds.
+   * Builds a unique string key of an asset from its primary key columns
    *
-   * @param excludeTokenIds
+   * @param asset
    */
-  keepOnly = async (excludeTokenIds: string[] | string) => {
-    if (!Array.isArray(excludeTokenIds)) excludeTokenIds = [excludeTokenIds];
+  protected getKey(asset: Record<string, unknown>): string {
+    return JSON.stringify(this.keyColumns.map((column) => asset[column]));
+  }
 
-    const toRemove = (
-      await this.repository.find({
-        select: ['tokenId'],
-        where: { tokenId: Not(In(excludeTokenIds)) },
-      })
-    ).map((obj) => obj.tokenId);
+  /**
+   * Deletes assets in chunks, matching each one on its full primary key
+   *
+   * @param keys primary key values of the assets to delete
+   */
+  protected async deleteInChunks(keys: Record<string, unknown>[]) {
+    for (let offset = 0; offset < keys.length; offset += DELETE_CHUNK_SIZE) {
+      await this.repository.delete(keys.slice(offset, offset + DELETE_CHUNK_SIZE));
+    }
+    if (keys.length)
+      this.logger.debug(`Deleted assets [${JsonBigInt.stringify(keys)}] from the database`);
+  }
+
+  /**
+   * Removes every stored asset whose full primary key is not in the given assets
+   *
+   * @param assets - assets to keep (only their primary key columns are used)
+   */
+  keepOnly = async (assets: Omit<Entity, 'token'>[] | Omit<Entity, 'token'>) => {
+    if (!Array.isArray(assets)) assets = [assets];
+
+    const keep = new Set(assets.map((asset) => this.getKey(asset as Record<string, unknown>)));
+    const stored = (await this.repository.find({
+      select: this.keyColumns as (keyof AbstractAssetEntity)[],
+    })) as unknown as Record<string, unknown>[];
+    const toRemove = stored
+      .filter((row) => !keep.has(this.getKey(row)))
+      .map((row) => Object.fromEntries(this.keyColumns.map((column) => [column, row[column]])));
 
     await this.deleteInChunks(toRemove);
   };
