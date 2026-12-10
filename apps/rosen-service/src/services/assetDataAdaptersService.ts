@@ -71,8 +71,8 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
   }
 
   /**
-   * Fetches the total supply of the wrapped tokens which have no stored total supply
-   * and stores them on their token rows. Stored total supplies are never fetched again.
+   * Fetches the total supply of the wrapped tokens whose rows have no stored total supply,
+   * wraps them using the token map and stores them on their token rows. Stored total supplies are never fetched again.
    *
    * @returns void
    */
@@ -81,33 +81,36 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
       AbstractDBService.getInstance().getDataSource(),
       this.logger,
     );
-    const rows = await tokenAction.getAll();
+    const rows = await tokenAction.getWithoutTotalSupply();
     const tokenMap = AbstractTokenMapService.getInstance().getTokenMap();
     const newRows: { id: string; chain: Network; totalSupply: bigint }[] = [];
     for (const chain of NETWORKS_KEYS) {
       const adapter = this.adapters[chain];
       if (!adapter) continue;
-      const chainRows = rows.filter((t) => t.chain === chain);
-      const storedIds = new Set(
-        chainRows
-          .filter((t) => t.totalSupply !== null && t.totalSupply !== undefined)
-          .map((t) => t.id),
-      );
-      // tokens without a row can't hold a total supply yet, they are fetched once the row exists
-      const rowIds = new Set(chainRows.map((t) => t.id));
-      const skippedIds = new Set(storedIds);
-      for (const token of tokenMap.getTokens(chain, chain)) {
-        if (!rowIds.has(token.tokenId)) skippedIds.add(token.tokenId);
+      const missingIds = rows.filter((t) => t.chain === chain).map((t) => t.id);
+      if (missingIds.length === 0) {
+        this.logger.debug(`Total supply of ${chain}: all tokens already stored`);
+        continue;
       }
       try {
-        const fetched = await adapter.getMissingTotalSupplies(skippedIds);
-        newRows.push(...fetched.map((t) => ({ id: t.assetId, chain, totalSupply: t.totalSupply })));
-        const wrappedCount = chainRows.filter((t) => !t.isResident).length;
+        const fetched = await adapter.getTotalSupplies(missingIds);
+        let stored = 0;
+        for (const { assetId, totalSupply } of fetched) {
+          try {
+            newRows.push({
+              id: assetId,
+              chain,
+              totalSupply: tokenMap.wrapAmount(assetId, totalSupply, chain).amount,
+            });
+            stored++;
+          } catch (error) {
+            this.logger.error(
+              `Failed to wrap total supply of token [${assetId}] on ${chain}: ${error}`,
+            );
+          }
+        }
         this.logger.info(
-          `Total supply of ${chain}: fetched ${fetched.length}, failed ${Math.max(
-            wrappedCount - storedIds.size - fetched.length,
-            0,
-          )}, already stored ${storedIds.size}`,
+          `Total supply of ${chain}: fetched ${stored}, failed ${missingIds.length - stored}`,
         );
       } catch (error) {
         this.logger.error(`Failed to get total supply for ${chain}: ${error}`);

@@ -33,7 +33,7 @@ export class TokenEntity {
   isResident: boolean;
 
   /**
-   * Raw (not wrapped) total supply of a wrapped token; null until it is fetched
+   * Wrapped total supply of a wrapped token; null until it is fetched
    */
   @Column({ type: 'bigint', nullable: true, transformer: new BigIntValueTransformer() })
   totalSupply?: bigint | null;

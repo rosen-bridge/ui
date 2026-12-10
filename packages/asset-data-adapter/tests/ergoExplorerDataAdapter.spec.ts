@@ -71,15 +71,13 @@ describe('ErgoExplorerDataAdapter', () => {
       adapter,
       mockExplorer,
     }) => {
-      const token = adapter['getAllWrappedTokens']().at(0)!;
-
       mockExplorer.v1.getApiV1TokensP1.mockResolvedValue({
         emissionAmount: 1000n,
       });
 
-      const result = await adapter.getRawTotalSupply(token);
+      const result = await adapter.getRawTotalSupply('ergo_token2');
       expect(result).toBe(1000n);
-      expect(mockExplorer.v1.getApiV1TokensP1).toHaveBeenCalledWith(token.tokenId);
+      expect(mockExplorer.v1.getApiV1TokensP1).toHaveBeenCalledWith('ergo_token2');
     });
 
     /**
@@ -93,11 +91,9 @@ describe('ErgoExplorerDataAdapter', () => {
       adapter,
       mockExplorer,
     }) => {
-      const token = adapter['getAllWrappedTokens']().at(0)!;
-
       mockExplorer.v1.getApiV1TokensP1.mockResolvedValue(undefined);
 
-      await expect(adapter.getRawTotalSupply(token)).rejects.toThrow();
+      await expect(adapter.getRawTotalSupply('ergo_token2')).rejects.toThrow();
     });
   });
 });

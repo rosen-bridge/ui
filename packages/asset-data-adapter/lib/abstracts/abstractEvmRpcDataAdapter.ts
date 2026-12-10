@@ -1,7 +1,7 @@
 import { ethers, JsonRpcProvider } from 'ethers';
 
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
-import { NATIVE_TOKEN, type RosenChainToken, type TokenMap } from '@rosen-bridge/tokens';
+import { NATIVE_TOKEN, type TokenMap } from '@rosen-bridge/tokens';
 
 import { PartialERC20ABI } from '../constants';
 import type {
@@ -140,18 +140,18 @@ export abstract class AbstractEvmRpcDataAdapter extends AbstractDataAdapter {
   /**
    * Returns the raw total supply of a wrapped token on the current chain.
    *
-   * @param token Identifier of the wrapped token.
+   * @param tokenId - Identifier of the wrapped token.
    * @returns The raw total supply as a bigint (not normalized).
    */
-  getRawTotalSupply = async (token: RosenChainToken) => {
-    const contract = new ethers.Contract(token.tokenId, PartialERC20ABI, this.provider);
+  getRawTotalSupply = async (tokenId: string) => {
+    const contract = new ethers.Contract(tokenId, PartialERC20ABI, this.provider);
     const totalSupply = await contract.totalSupply();
     if (totalSupply) {
       this.logger.debug(
-        `Total supply of token [${token.tokenId}] on the [${this.chain}] chain is [${totalSupply}]`,
+        `Total supply of token [${tokenId}] on the [${this.chain}] chain is [${totalSupply}]`,
       );
       return totalSupply;
     }
-    throw Error(`Total supply of token [${token.tokenId}] is not calculable`);
+    throw Error(`Total supply of token [${tokenId}] is not calculable`);
   };
 }

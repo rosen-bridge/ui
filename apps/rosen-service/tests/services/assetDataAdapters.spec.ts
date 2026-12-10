@@ -58,8 +58,8 @@ describe('AssetDataAdapterService', () => {
         ergoSideTokenId: id,
       });
 
-    const mockAdapter = (result: (stored: Set<string>) => Promise<unknown>) => ({
-      getMissingTotalSupplies: vi.fn(result),
+    const mockAdapter = (result: (tokenIds: string[]) => Promise<unknown>) => ({
+      getTotalSupplies: vi.fn(result),
     });
 
     beforeEach<TestContext>(async (ctx) => {
@@ -111,20 +111,23 @@ describe('AssetDataAdapterService', () => {
       ctx.service['adapters'] = {};
     });
 
-    const supplies = async (tokenAction: TokenAction) =>
-      Object.fromEntries((await tokenAction.getAll()).map((t) => [t.id, t.totalSupply]));
+    const supplies = async (dataSource: DataSource) =>
+      Object.fromEntries(
+        (await dataSource.getRepository(TokenEntity).find()).map((t) => [t.id, t.totalSupply]),
+      );
 
     /**
      * @target should fetch and store total supply of every wrapped token when nothing is stored
      * @scenario
      * - adapter of ergo returns total supply of all its wrapped tokens
      * @expected
-     * - adapter is asked with an empty stored set and every value is stored on its token
+     * - adapter is asked for every wrapped token and every value is stored on its token
+     *   wrapped by the token map (ergo_token2 has 6 decimals and 3 significant decimals)
      * - native token keeps null
      */
-    it<TestContext>('should fetch and store total supply of every wrapped token when nothing is stored', async ({
+    it<TestContext>('should fetch and store wrapped total supply of every wrapped token when nothing is stored', async ({
       service,
-      tokenAction,
+      dataSource,
     }) => {
       const adapter = mockAdapter(async () =>
         ergoWrapped.map((assetId) => ({ assetId, totalSupply: 5000n })),
@@ -133,13 +136,42 @@ describe('AssetDataAdapterService', () => {
 
       await service.updateTotalSupply();
 
-      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set());
-      expect(await supplies(tokenAction)).toMatchObject({
+      expect(adapter.getTotalSupplies).toHaveBeenCalledWith(ergoWrapped);
+      expect(await supplies(dataSource)).toMatchObject({
         token1: null,
-        ergo_token2: 5000n,
+        ergo_token2: 5n,
         ergo_token3: 5000n,
         ergo_token4: 5000n,
       });
+    });
+
+    /**
+     * @target should skip a token whose total supply can not be wrapped
+     * @scenario
+     * - wrapAmount of the token map throws for ergo_token2
+     * - adapter returns total supply for ergo_token2 and ergo_token3
+     * @expected
+     * - ergo_token3 is stored and ergo_token2 keeps null
+     */
+    it<TestContext>('should skip a token whose total supply can not be wrapped', async ({
+      service,
+      mockTokenMap,
+      dataSource,
+    }) => {
+      const wrapAmount = mockTokenMap.wrapAmount;
+      vi.spyOn(mockTokenMap, 'wrapAmount').mockImplementation((tokenId, amount, chain) => {
+        if (tokenId === 'ergo_token2') throw new Error('not supported');
+        return wrapAmount(tokenId, amount, chain);
+      });
+      const adapter = mockAdapter(async () => [
+        { assetId: 'ergo_token2', totalSupply: 1n },
+        { assetId: 'ergo_token3', totalSupply: 3n },
+      ]);
+      service['adapters'] = { [NETWORKS.ergo.key]: adapter as any };
+
+      await service.updateTotalSupply();
+
+      expect(await supplies(dataSource)).toMatchObject({ ergo_token2: null, ergo_token3: 3n });
     });
 
     /**
@@ -148,11 +180,12 @@ describe('AssetDataAdapterService', () => {
      * - one token has a stored total supply
      * - adapter returns only the other tokens
      * @expected
-     * - adapter is asked with the stored token id and the stored value is kept
+     * - adapter is asked only for the missing token ids and the stored value is kept
      */
     it<TestContext>('should not fetch stored tokens again and store only the missing ones', async ({
       service,
       tokenAction,
+      dataSource,
     }) => {
       await tokenAction.setTotalSupplies([
         { id: 'ergo_token2', chain: NETWORKS.ergo.key, totalSupply: 1n },
@@ -165,8 +198,8 @@ describe('AssetDataAdapterService', () => {
 
       await service.updateTotalSupply();
 
-      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(['ergo_token2']));
-      expect(await supplies(tokenAction)).toMatchObject({
+      expect(adapter.getTotalSupplies).toHaveBeenCalledWith(['ergo_token3', 'ergo_token4']);
+      expect(await supplies(dataSource)).toMatchObject({
         ergo_token2: 1n,
         ergo_token3: 3n,
         ergo_token4: 4n,
@@ -178,11 +211,12 @@ describe('AssetDataAdapterService', () => {
      * @scenario
      * - every wrapped token is stored, adapter returns nothing
      * @expected
-     * - adapter is asked with every stored id and values are unchanged
+     * - adapter is not called and values are unchanged
      */
     it<TestContext>('should keep values after a restart where all tokens are stored', async ({
       service,
       tokenAction,
+      dataSource,
     }) => {
       await tokenAction.setTotalSupplies(
         ergoWrapped.map((id) => ({ id, chain: NETWORKS.ergo.key, totalSupply: 7n })),
@@ -192,8 +226,8 @@ describe('AssetDataAdapterService', () => {
 
       await service.updateTotalSupply();
 
-      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(ergoWrapped));
-      expect((await supplies(tokenAction)).ergo_token2).toBe(7n);
+      expect(adapter.getTotalSupplies).not.toHaveBeenCalled();
+      expect((await supplies(dataSource)).ergo_token2).toBe(7n);
     });
 
     /**
@@ -201,7 +235,7 @@ describe('AssetDataAdapterService', () => {
      * @scenario
      * - a token of the token map has no row in the database
      * @expected
-     * - its id is in the set passed to the adapter, so it is not fetched
+     * - its id is not passed to the adapter, so it is not fetched
      */
     it<TestContext>('should not fetch tokens which have no row yet', async ({
       service,
@@ -213,7 +247,7 @@ describe('AssetDataAdapterService', () => {
 
       await service.updateTotalSupply();
 
-      expect(adapter.getMissingTotalSupplies).toHaveBeenCalledWith(new Set(['ergo_token4']));
+      expect(adapter.getTotalSupplies).toHaveBeenCalledWith(['ergo_token2', 'ergo_token3']);
     });
 
     /**
@@ -221,24 +255,24 @@ describe('AssetDataAdapterService', () => {
      * @scenario
      * - ergo adapter throws, binance adapter returns a value
      * @expected
-     * - binance value is stored
+     * - binance value is stored wrapped (6 decimals to 3 significant decimals)
      */
     it<TestContext>('should store other chains when one chain throws', async ({
       service,
-      tokenAction,
+      dataSource,
     }) => {
       service['adapters'] = {
         [NETWORKS.ergo.key]: mockAdapter(async () => {
           throw new Error('boom');
         }) as any,
         [NETWORKS.binance.key]: mockAdapter(async () => [
-          { assetId: 'binance_token2', totalSupply: 9n },
+          { assetId: 'binance_token2', totalSupply: 9000n },
         ]) as any,
       };
 
       await service.updateTotalSupply();
 
-      expect((await supplies(tokenAction)).binance_token2).toBe(9n);
+      expect((await supplies(dataSource)).binance_token2).toBe(9n);
     });
 
     /**

@@ -1,5 +1,5 @@
 import { type AbstractLogger, DummyLogger } from '@rosen-bridge/abstract-logger';
-import type { DataSource, Repository } from '@rosen-bridge/extended-typeorm';
+import { type DataSource, IsNull, Not, type Repository } from '@rosen-bridge/extended-typeorm';
 import JsonBigInt from '@rosen-bridge/json-bigint';
 import type { Network } from '@rosen-ui/types';
 
@@ -29,19 +29,28 @@ export class TokenAction {
   };
 
   /**
-   * Returns all tokens stored in the database
+   * Returns the tokens which have a stored total supply
    *
-   * @returns Promise that resolves to all stored tokens
+   * @returns Promise that resolves to the tokens whose total supply is not null
    */
-  getAll = async (): Promise<TokenEntity[]> => {
-    return this.repository.find();
+  getWithTotalSupply = async (): Promise<TokenEntity[]> => {
+    return this.repository.find({ where: { totalSupply: Not(IsNull()) } });
+  };
+
+  /**
+   * Returns the wrapped tokens which have no stored total supply
+   *
+   * @returns Promise that resolves to the wrapped (not resident) tokens whose total supply is null
+   */
+  getWithoutTotalSupply = async (): Promise<TokenEntity[]> => {
+    return this.repository.find({ where: { isResident: false, totalSupply: IsNull() } });
   };
 
   /**
    * Stores total supply of tokens. A total supply that is already stored is never
    * overwritten and tokens that don't exist in the database are skipped.
    *
-   * @param rows - raw total supplies to store
+   * @param rows - wrapped total supplies to store
    */
   setTotalSupplies = async (rows: { id: string; chain: Network; totalSupply: bigint }[]) => {
     if (!rows.length) return;

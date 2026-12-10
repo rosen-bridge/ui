@@ -50,6 +50,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
     this.assetAggregator = new AssetAggregator(
       AbstractTokenMapService.getInstance().getTokenMap(),
       AbstractDBService.getInstance().getDataSource(),
+      this.getChainAssetBalance,
       this.logger.child('assetAggregator'),
     );
     this.setStatus(ServiceStatus.dormant);
@@ -76,7 +77,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   };
 
   /**
-   * Stores tokens in the database, then fetches total supply of the new wrapped tokens
+   * Stores all tokens of the token map in the database
    *
    * @returns void
    */
@@ -85,10 +86,13 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   };
 
   /**
-   * Fetches balances from Redis for all active chains and updates the asset aggregator.
+   * Fetches balances from Redis for all active chains
    *
+   * @returns asset balances grouped by chain
    */
-  protected aggregateActiveChainBalances = async () => {
+  protected getChainAssetBalance = async (): Promise<
+    Partial<Record<NetworkItem, AssetBalance>>
+  > => {
     const assetBalances: Partial<Record<NetworkItem, AssetBalance>> = {};
 
     await Promise.all(
@@ -104,7 +108,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
       }),
     );
 
-    await this.assetAggregator.update(assetBalances);
+    return assetBalances;
   };
 
   /**
@@ -115,7 +119,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   protected getTasks = () => {
     return [
       {
-        fn: this.aggregateActiveChainBalances,
+        fn: () => this.assetAggregator.update(),
         interval: configs.dataAggregator.interval * 1000,
       },
     ];

@@ -151,47 +151,47 @@ describe('AbstractDataAdapter', () => {
     });
   });
 
-  describe('getMissingTotalSupplies', () => {
+  describe('getTotalSupplies', () => {
+    const tokenIds = ['tokenA', 'tokenB', 'tokenC'];
     const setup = async () => {
       const mockTokenMap = new TokenMap();
       await mockTokenMap.updateConfigByJson(sampleTokenMapConfig);
       const logger = { error: vi.fn(), debug: vi.fn(), info: vi.fn(), warn: vi.fn() };
       const adapter = new TestAdapter(['0xAddress'], mockTokenMap, logger as never);
-      const wrappedIds = adapter['getAllWrappedTokens']().map((t) => t.tokenId);
-      return { adapter, logger, wrappedIds };
+      return { adapter, logger };
     };
 
     /**
-     * @target should return raw totalSupply of all wrapped tokens when nothing is stored
+     * @target should return raw totalSupply of all given tokens
      * @scenario
-     * - call getMissingTotalSupplies with an empty set
+     * - call getTotalSupplies with three token ids
      * @expected
-     * - raw total supply of every wrapped token is returned
+     * - getRawTotalSupply is called for each token id
+     * - raw total supply of every given token is returned
      */
-    it('should return raw totalSupply of all wrapped tokens when nothing is stored', async () => {
-      const { adapter, wrappedIds } = await setup();
+    it('should return raw totalSupply of all given tokens', async () => {
+      const { adapter } = await setup();
+      const spy = vi.spyOn(adapter, 'getRawTotalSupply');
 
-      const result = await adapter.getMissingTotalSupplies(new Set());
+      const result = await adapter.getTotalSupplies(tokenIds);
 
-      expect(wrappedIds).toHaveLength(3);
-      expect(result).toEqual(wrappedIds.map((assetId) => ({ assetId, totalSupply: 5000n })));
+      expect(spy.mock.calls.map((c) => (c as unknown[])[0])).toEqual(tokenIds);
+      expect(result).toEqual(tokenIds.map((assetId) => ({ assetId, totalSupply: 5000n })));
     });
 
     /**
-     * @target should fetch only tokens that are not stored
+     * @target should return empty list when no token id is given
      * @scenario
-     * - call getMissingTotalSupplies with one stored token id
+     * - call getTotalSupplies with an empty list
      * @expected
-     * - getRawTotalSupply is called only for the other tokens, and only they are returned
+     * - getRawTotalSupply is not called and result is an empty list
      */
-    it('should fetch only tokens that are not stored', async () => {
-      const { adapter, wrappedIds } = await setup();
+    it('should return empty list when no token id is given', async () => {
+      const { adapter } = await setup();
       const spy = vi.spyOn(adapter, 'getRawTotalSupply');
 
-      const result = await adapter.getMissingTotalSupplies(new Set([wrappedIds[0]]));
-
-      expect(spy).toHaveBeenCalledTimes(2);
-      expect(result.map((r) => r.assetId)).toEqual(wrappedIds.slice(1));
+      await expect(adapter.getTotalSupplies([])).resolves.toEqual([]);
+      expect(spy).not.toHaveBeenCalled();
     });
 
     /**
@@ -202,17 +202,17 @@ describe('AbstractDataAdapter', () => {
      * - other tokens are returned and logger.error is called once with the failing token id
      */
     it('should skip a failing token and return the others', async () => {
-      const { adapter, logger, wrappedIds } = await setup();
-      adapter.getRawTotalSupply = vi.fn().mockImplementation(async (token) => {
-        if (token.tokenId === wrappedIds[1]) throw new Error('rate limit');
+      const { adapter, logger } = await setup();
+      adapter.getRawTotalSupply = vi.fn().mockImplementation(async (tokenId: string) => {
+        if (tokenId === tokenIds[1]) throw new Error('rate limit');
         return 5000n;
       });
 
-      const result = await adapter.getMissingTotalSupplies(new Set());
+      const result = await adapter.getTotalSupplies(tokenIds);
 
-      expect(result.map((r) => r.assetId)).toEqual([wrappedIds[0], wrappedIds[2]]);
+      expect(result.map((r) => r.assetId)).toEqual([tokenIds[0], tokenIds[2]]);
       expect(logger.error).toHaveBeenCalledTimes(1);
-      expect(logger.error.mock.calls[0][0]).toContain(wrappedIds[1]);
+      expect(logger.error.mock.calls[0][0]).toContain(tokenIds[1]);
     });
 
     /**
@@ -226,7 +226,7 @@ describe('AbstractDataAdapter', () => {
       const { adapter } = await setup();
       adapter.getRawTotalSupply = vi.fn().mockRejectedValue(new Error());
 
-      await expect(adapter.getMissingTotalSupplies(new Set())).resolves.toEqual([]);
+      await expect(adapter.getTotalSupplies(tokenIds)).resolves.toEqual([]);
     });
   });
 });

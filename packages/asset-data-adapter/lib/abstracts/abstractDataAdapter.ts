@@ -1,5 +1,5 @@
 import { type AbstractLogger, DummyLogger } from '@rosen-bridge/abstract-logger';
-import { NATIVE_RESIDENCY, type RosenChainToken, type TokenMap } from '@rosen-bridge/tokens';
+import type { TokenMap } from '@rosen-bridge/tokens';
 import type { Network } from '@rosen-ui/types';
 
 import type { AssetBalance, ChainAssetBalance, TotalSupply } from '../types';
@@ -53,35 +53,23 @@ export abstract class AbstractDataAdapter {
   abstract getAddressAssets: (address: string) => Promise<ChainAssetBalance[]>;
 
   /**
-   * return all wrapped tokens of the chain
-   *
-   * @return {Promise<RosenChainToken[]>}
-   */
-  protected getAllWrappedTokens = (): RosenChainToken[] => {
-    return this.tokenMap
-      .getTokens(this.chain, this.chain)
-      .filter((t) => t.residency !== NATIVE_RESIDENCY);
-  };
-
-  /**
-   * Fetches raw total supply of the wrapped tokens of this chain which are not stored yet.
+   * Fetches raw total supply of the given tokens of this chain.
    * A failure for a token is logged and skipped, so this never throws.
    *
-   * @param {Set<string>} storedTokenIds - ids of the tokens whose total supply is already stored
+   * @param {string[]} tokenIds - ids of the tokens to fetch total supply for
    * @returns {Promise<TotalSupply[]>} raw total supplies of the tokens fetched successfully
    */
-  getMissingTotalSupplies = async (storedTokenIds: Set<string>): Promise<TotalSupply[]> => {
+  getTotalSupplies = async (tokenIds: string[]): Promise<TotalSupply[]> => {
     const totalSupplies: TotalSupply[] = [];
-    for (const wToken of this.getAllWrappedTokens()) {
-      if (storedTokenIds.has(wToken.tokenId)) continue;
+    for (const tokenId of tokenIds) {
       try {
         totalSupplies.push({
-          assetId: wToken.tokenId,
-          totalSupply: await this.getRawTotalSupply(wToken),
+          assetId: tokenId,
+          totalSupply: await this.getRawTotalSupply(tokenId),
         });
       } catch (error) {
         this.logger.error(
-          `Failed to get total supply of token [${wToken.tokenId}] on ${this.chain}: ${error}`,
+          `Failed to get total supply of token [${tokenId}] on ${this.chain}: ${error}`,
         );
       }
     }
@@ -89,10 +77,10 @@ export abstract class AbstractDataAdapter {
   };
 
   /**
-   * Returns the raw total supply of a wrapped token on the current chain.
+   * Returns the raw total supply of a token on the current chain.
    *
-   * @param token - wrapped token info
+   * @param {string} tokenId - id of the token on the current chain
    * @returns The raw total supply as a bigint (not normalized).
    */
-  abstract getRawTotalSupply: (token: RosenChainToken) => Promise<bigint>;
+  abstract getRawTotalSupply: (tokenId: string) => Promise<bigint>;
 }
