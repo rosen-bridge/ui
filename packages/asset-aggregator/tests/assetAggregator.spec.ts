@@ -1,12 +1,13 @@
 import type { DataSource } from '@rosen-bridge/extended-typeorm';
 import { TokenMap } from '@rosen-bridge/tokens';
 
-import { AssetAggregator } from '../lib';
+import { AssetAggregator, LockedAssetEntity } from '../lib';
 import {
   SAMPLE_TOKEN_ENTITY_DATA,
   SAMPLE_TOKEN_MAP,
   ZERO_DECIMAL_TOKEN_MAP,
 } from './assetAggregatorTestData';
+import { createDatabase } from './testUtils';
 
 interface BridgedAssetTestContext {
   assetAggregator: AssetAggregator;
@@ -64,7 +65,7 @@ describe('AssetAggregator', () => {
      * - call update method
      * @expected
      * - assetAggregator should call the lockedAssetAction.store method for this locked token
-     * - assetAggregator should call the lockedAssetAction.keepOnly method only for this locked token
+     * - assetAggregator should call the lockedAssetAction.keepOnly method with only this locked row
      */
     it<BridgedAssetTestContext>('should store native token as locked asset', async ({
       assetAggregator,
@@ -73,9 +74,7 @@ describe('AssetAggregator', () => {
       getBridgedTokensMock.mockReturnValue([]);
       await assetAggregator.update({}, {});
       expect(assetAggregator.lockedAssetAction.store).toBeCalledWith([SAMPLE_TOKEN_MAP[0].ergo]);
-      expect(assetAggregator.lockedAssetAction.keepOnly).toBeCalledWith([
-        SAMPLE_TOKEN_MAP[0].ergo.tokenId,
-      ]);
+      expect(assetAggregator.lockedAssetAction.keepOnly).toBeCalledWith([SAMPLE_TOKEN_MAP[0].ergo]);
     });
 
     /**
@@ -88,7 +87,7 @@ describe('AssetAggregator', () => {
      * - call update method
      * @expected
      * - assetAggregator should store wrapped token as bridged asset
-     * - assetAggregator should keepOnly bridged token ids
+     * - assetAggregator should keepOnly the produced bridged rows
      */
     it<BridgedAssetTestContext>('should store wrapped token as bridged asset', async ({
       assetAggregator,
@@ -100,7 +99,7 @@ describe('AssetAggregator', () => {
         SAMPLE_TOKEN_MAP[0].binance,
       ]);
       expect(assetAggregator.bridgedAssetAction.keepOnly).toBeCalledWith([
-        SAMPLE_TOKEN_MAP[0].binance.tokenId,
+        SAMPLE_TOKEN_MAP[0].binance,
       ]);
     });
 
@@ -114,9 +113,9 @@ describe('AssetAggregator', () => {
      * - call update method
      * @expected
      * - bridgedAssetAction.store should be called with wrapped tokens
-     * - bridgedAssetAction.keepOnly should be called with wrapped tokenIds
+     * - bridgedAssetAction.keepOnly should be called with the bridged rows
      * - lockedAssetAction.store should be called only for native tokens
-     * - lockedAssetAction.keepOnly should be called only for native tokenIds
+     * - lockedAssetAction.keepOnly should be called with the locked rows
      */
     it<BridgedAssetTestContext>('should handle both native and wrapped tokens in same chain', async ({
       assetAggregator,
@@ -130,16 +129,16 @@ describe('AssetAggregator', () => {
         SAMPLE_TOKEN_MAP[0].binance,
       ]);
       expect(assetAggregator.bridgedAssetAction.keepOnly).toBeCalledWith([
-        SAMPLE_TOKEN_MAP[2].ergo.tokenId,
-        SAMPLE_TOKEN_MAP[0].binance.tokenId,
+        SAMPLE_TOKEN_MAP[2].ergo,
+        SAMPLE_TOKEN_MAP[0].binance,
       ]);
       expect(assetAggregator.lockedAssetAction.store).toBeCalledWith([
         SAMPLE_TOKEN_MAP[0].ergo,
         SAMPLE_TOKEN_MAP[2].binance,
       ]);
       expect(assetAggregator.lockedAssetAction.keepOnly).toBeCalledWith([
-        SAMPLE_TOKEN_MAP[0].ergo.tokenId,
-        SAMPLE_TOKEN_MAP[2].binance.tokenId,
+        SAMPLE_TOKEN_MAP[0].ergo,
+        SAMPLE_TOKEN_MAP[2].binance,
       ]);
     });
 
@@ -157,6 +156,38 @@ describe('AssetAggregator', () => {
       assetAggregator,
     }) => {
       expect(await assetAggregator.update({ ergo: {} }, {})).toBeUndefined();
+    });
+
+    /**
+     * @target should remove the locked row of an address that is no longer produced
+     * @dependencies
+     * - sqlite database
+     * @scenario
+     * - create an aggregator on a real database and store its tokens
+     * - mock the analyzer to produce erg locked at addrA and addrB, then call update
+     * - mock the analyzer to produce erg locked only at addrB, then call update again
+     * @expected
+     * - only the updated (erg, addrB) locked row should remain
+     */
+    it('should remove the locked row of an address that is no longer produced', async () => {
+      const tokenMap = new TokenMap();
+      await tokenMap.updateConfigByJson(SAMPLE_TOKEN_MAP);
+      const dataSource = await createDatabase();
+      const aggregator = new AssetAggregator(tokenMap, dataSource);
+      await aggregator.updateTokens();
+      getBridgedTokensMock.mockReturnValue([]);
+
+      getLockedTokensMock.mockReturnValue([
+        { tokenId: 'erg', address: 'addrA', amount: 10n },
+        { tokenId: 'erg', address: 'addrB', amount: 20n },
+      ]);
+      await aggregator.update({}, {});
+      getLockedTokensMock.mockReturnValue([{ tokenId: 'erg', address: 'addrB', amount: 30n }]);
+      await aggregator.update({}, {});
+
+      expect(await dataSource.getRepository(LockedAssetEntity).find()).toEqual([
+        { tokenId: 'erg', address: 'addrB', amount: 30n },
+      ]);
     });
   });
 

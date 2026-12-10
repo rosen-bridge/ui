@@ -86,8 +86,9 @@ export class AssetAggregator {
     // store used locked and bridged tokens
     await this.bridgedAssetAction.store(bridgedTokens);
     await this.lockedAssetAction.store(lockedTokens);
-    // remove unused locked and bridged tokens
-    await this.bridgedAssetAction.keepOnly(bridgedTokens.map((t) => t.tokenId));
-    await this.lockedAssetAction.keepOnly(lockedTokens.map((t) => t.tokenId));
+    // remove locked rows whose (tokenId, address) and bridged rows whose
+    // (tokenId, chain) were not produced in this cycle
+    await this.bridgedAssetAction.keepOnly(bridgedTokens);
+    await this.lockedAssetAction.keepOnly(lockedTokens);
   };
 }
