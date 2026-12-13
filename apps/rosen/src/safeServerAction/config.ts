@@ -5,7 +5,7 @@ import { InsufficientAssetsError } from '@rosen-network/base/dist/handleUncovere
 
 import { createSafeAction } from './safeServerAction';
 
-export const { wrap, unwrap, unwrapFromObject } = createSafeAction({
+export const { toSafeAction, fromSafeAction } = createSafeAction({
   errors: {
     InsufficientAssetsError,
   },
@@ -20,9 +20,7 @@ export const { wrap, unwrap, unwrapFromObject } = createSafeAction({
       return fallback;
     }
   },
-  async onError(error, traceKey, args) {
-    if (typeof window !== 'undefined') return;
-
+  onError(error, traceKey, args) {
     if (error instanceof InsufficientAssetsError) return;
 
     Sentry.withScope((scope) => {

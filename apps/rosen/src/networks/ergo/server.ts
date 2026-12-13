@@ -8,27 +8,27 @@ import {
   getMinTransferCreator,
 } from '@rosen-network/ergo';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'ergo:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'ergo:generateLockTx',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(getTokenMap), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   traceKey: 'ergo:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'ergo:getMinTransfer',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'ergo:validateAddress',
 });

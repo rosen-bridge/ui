@@ -5,7 +5,7 @@ import { createClient } from '@vercel/kv';
 import type { RosenTokens } from '@rosen-bridge/tokens';
 
 import { env } from '@/env';
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 
 /**
  * get rosen tokens object from redis or throw error if data is missing
@@ -26,7 +26,7 @@ export const getOnChainRosenTokens = async () => {
   throw new Error(`token-map key does not exist in redis`);
 };
 
-export const getOnChainRosenTokensWithCache = wrap(getOnChainRosenTokens, {
+export const getOnChainRosenTokensWithCache = toSafeAction(getOnChainRosenTokens, {
   cache: undefined,
   traceKey: 'getOnChainRosenTokens',
 });
