@@ -83,9 +83,20 @@ Each application may define its own commands depending on its requirements.
 - `npm run dev`: Starts the application in development mode.
 - `npm run start`: Starts the built application or serves its static output, depending on the application.
 
+## Testing
+
+- Tests use Vitest.
+- Run tests in a specific workspace:
+  `npm run test`
+- Run tests across all workspaces from the repository root:
+  `npm run test`
+- Use the `rosen-testing` skill for detailed testing guidelines.
+- Follow the testing guidelines in `.agents/skills/testing`.
+
 ## Dependency Management
 
-- Do not install, update, downgrade, remove, replace, or modify dependencies, package configurations, or lockfiles unless explicitly instructed. Avoid commands that may automatically modify dependencies, such as `npm audit fix`.
+- Do not install, update, downgrade, remove, replace, or modify dependencies, package configurations, or lockfiles
+  unless explicitly instructed. Avoid commands that may automatically modify dependencies, such as `npm audit fix`.
 - If a dependency change is necessary, explain the reason and ask for approval before proceeding.
 
 ## Development Guidelines
@@ -93,21 +104,19 @@ Each application may define its own commands depending on its requirements.
 - Before making changes, inspect the relevant code and understand the existing implementation.
 - Follow the project's architecture, coding patterns, conventions, and TypeScript standards.
 - Keep changes focused and minimal. Avoid unnecessary modifications outside the scope of the requested task.
-- Reuse existing components, utilities, and shared packages whenever possible instead of introducing duplicate implementations.
+- Reuse existing components, utilities, and shared packages whenever possible instead of introducing duplicate
+  implementations.
 - Do not refactor unrelated code unless explicitly requested.
 - Do not create commits unless explicitly instructed to do so.
 - Do not delete files or directories unless explicitly requested by the user.
 - Avoid using destructive commands such as `rm` or `rm -rf` for cleanup.
 
-### Commit Message Guidelines //TODO
+## Commits
 
-- Do not create a commit unless explicitly instructed to do so.
-- After completing the task, suggest a suitable commit message as a recommendation.
-- Keep commit messages short, simple, and easy to understand.
-- Clearly describe the main purpose of the changes.
-- Avoid unnecessary technical details and lengthy descriptions.
-- If the changes are primarily related to a specific application, mention it at the end of the commit message using
-  `in <application name>` (e.g., `in rosen app`).
+- Never create a commit unless explicitly instructed by the user.
+- When instructed, suggest a commit message using the format: `<type>: <short description> in <app name>` (e.g.,
+  `fix: handle empty asset list in rosen app`).
+- Keep commit messages short and focused on the main purpose.
 
 ## Error Reporting
 
@@ -130,4 +139,21 @@ Each application may define its own commands depending on its requirements.
 
 ## Boundaries
 
-- Never ever delete files with rm or similar commands
+### Always do (no approval needed)
+
+- Read source files and inspect the codebase before making changes.
+- Run `lint:check`, `type-check`, and tests on changed files.
+- Report errors and suggest improvements.
+
+### Ask first (requires approval)
+
+- Delete files or directories.
+- Create commits or push to remote.
+- Refactor unrelated code.
+- Any dependency change (see Dependency Management).
+
+### Never do
+
+- Delete files with `rm`, `rm -rf`, or similar destructive commands.
+- Commit `.env` files or secrets.
+- Push directly to `main`.

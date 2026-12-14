@@ -1,5 +1,5 @@
 ---
-name: rosen-add-icon
+name: add-icon
 description: Add new SVG icons to the Rosen UI icon package. Use when adding, importing, or updating icons in packages/icons.
 ---
 
