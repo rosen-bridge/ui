@@ -470,7 +470,7 @@ describe('AbstractEvmRpcDataAdapter', () => {
 
       mockedTotalSupply.mockResolvedValue(9999n);
 
-      const result = await adapter.getRawTotalSupply(wrappedToken);
+      const result = await adapter.getRawTotalSupply(wrappedToken.tokenId);
 
       expect(result).toBe(9999n);
     });
@@ -493,7 +493,7 @@ describe('AbstractEvmRpcDataAdapter', () => {
 
       mockedTotalSupply.mockResolvedValue(undefined);
 
-      await expect(adapter.getRawTotalSupply(wrappedToken)).rejects.toThrow();
+      await expect(adapter.getRawTotalSupply(wrappedToken.tokenId)).rejects.toThrow();
     });
   });
 });

@@ -1,11 +1,10 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
 import { type Dependency, ServiceAction, ServiceStatus } from '@rosen-bridge/service-manager';
-import { AssetAggregator, type NetworkItem, type TotalSupply } from '@rosen-ui/asset-aggregator';
+import { AssetAggregator, type NetworkItem } from '@rosen-ui/asset-aggregator';
 import type { AssetBalance } from '@rosen-ui/asset-data-adapter';
 import { NETWORKS } from '@rosen-ui/constants';
 
 import { configs } from '../configs';
-import { TOTAL_SUPPLY_REDIS_KEY } from '../constants';
 import type { ChainChoices, ChainsKeys } from '../types';
 import {
   AbstractAssetAggregatorService,
@@ -51,6 +50,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
     this.assetAggregator = new AssetAggregator(
       AbstractTokenMapService.getInstance().getTokenMap(),
       AbstractDBService.getInstance().getDataSource(),
+      this.getChainAssetBalance,
       this.logger.child('assetAggregator'),
     );
     this.setStatus(ServiceStatus.dormant);
@@ -77,7 +77,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   };
 
   /**
-   * Writes assets total-supply to the redis
+   * Stores all tokens of the token map in the database
    *
    * @returns void
    */
@@ -86,10 +86,13 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   };
 
   /**
-   * Fetches balances from Redis for all active chains and updates the asset aggregator.
+   * Fetches balances from Redis for all active chains
    *
+   * @returns asset balances grouped by chain
    */
-  protected aggregateActiveChainBalances = async () => {
+  protected getChainAssetBalance = async (): Promise<
+    Partial<Record<NetworkItem, AssetBalance>>
+  > => {
     const assetBalances: Partial<Record<NetworkItem, AssetBalance>> = {};
 
     await Promise.all(
@@ -105,12 +108,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
       }),
     );
 
-    const totalSupply: { [chain: string]: TotalSupply[] } =
-      (await AbstractRedisService.getInstance().getFromRedis<{
-        [chain: string]: TotalSupply[];
-      }>(TOTAL_SUPPLY_REDIS_KEY)) ?? {};
-
-    await this.assetAggregator.update(assetBalances, totalSupply);
+    return assetBalances;
   };
 
   /**
@@ -121,7 +119,7 @@ export class AssetAggregatorService extends AbstractAssetAggregatorService {
   protected getTasks = () => {
     return [
       {
-        fn: this.aggregateActiveChainBalances,
+        fn: () => this.assetAggregator.update(),
         interval: configs.dataAggregator.interval * 1000,
       },
     ];
