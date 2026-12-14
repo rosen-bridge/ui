@@ -1,5 +1,12 @@
 # @rosen-ui/okx-wallet
 
+## 2.2.10
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 2.2.9
 
 ### Patch Changes

@@ -1,5 +1,35 @@
 # @rosen-bridge/rosen-app
 
+## 5.11.0
+
+### Minor Changes
+
+- Update token icon handling
+- Unify token name display across Event views using the original token name
+- Include additional error details in Sentry reports to improve debugging
+- Add caching for token icons
+
+### Patch Changes
+
+- Handle ECDSA signature verification errors gracefully
+- Filter browser extension errors from Sentry reporting
+- Improve server action caching, retry, and error handling, including server-side result caching
+- Update dependencies
+  - @rosen-bridge/token-icons@0.3.0
+  - @rosen-bridge/ui-kit@6.3.2
+  - @rosen-network/cardano@3.0.3
+  - @rosen-ui/eternl-wallet@3.2.0
+  - @rosen-ui/firo-wallet@0.1.7
+  - @rosen-ui/lace-wallet@3.2.0
+  - @rosen-ui/metamask-wallet@2.2.9
+  - @rosen-ui/my-doge-wallet@1.1.17
+  - @rosen-ui/nautilus-wallet@3.2.0
+  - @rosen-ui/okx-wallet@2.2.10
+  - @rosen-ui/shake-wallet@0.2.2
+  - @rosen-ui/wallet-api@3.2.6
+  - @rosen-ui/wallet-connect@0.3.8
+  - @rosen-ui/xverse-wallet@0.5.8
+
 ## 5.10.0
 
 ### Minor Changes

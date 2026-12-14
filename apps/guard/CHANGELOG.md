@@ -1,5 +1,12 @@
 # @rosen-bridge/guard-app
 
+## 4.5.6
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-bridge/ui-kit@6.3.2
+
 ## 4.5.5
 
 ### Patch Changes

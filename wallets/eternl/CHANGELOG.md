@@ -1,5 +1,17 @@
 # @rosen-ui/eternl-wallet
 
+## 3.2.0
+
+### Minor Changes
+
+- Improve wallet interaction and UTXO retrieval error handling
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-network/cardano@3.0.3
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 3.1.14
 
 ### Patch Changes

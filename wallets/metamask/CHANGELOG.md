@@ -1,5 +1,12 @@
 # @rosen-ui/metamask-wallet
 
+## 2.2.9
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 2.2.8
 
 ### Patch Changes

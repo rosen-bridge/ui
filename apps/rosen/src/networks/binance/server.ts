@@ -8,27 +8,27 @@ import {
 } from '@rosen-network/binance';
 import { generateLockTx as generateLockTxCore } from '@rosen-network/evm';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'binance:calculateFee',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'binance:generateLockTx',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(getTokenMap), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   traceKey: 'binance:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'binance:getMinTransfer',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'binance:validateAddress',
 });
