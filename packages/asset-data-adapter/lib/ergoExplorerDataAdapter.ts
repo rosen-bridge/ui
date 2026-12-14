@@ -1,5 +1,5 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
-import type { RosenChainToken, TokenMap } from '@rosen-bridge/tokens';
+import type { TokenMap } from '@rosen-bridge/tokens';
 import ergoExplorerClientFactory from '@rosen-clients/ergo-explorer';
 import { NETWORKS } from '@rosen-ui/constants';
 
@@ -46,17 +46,15 @@ export class ErgoExplorerDataAdapter extends AbstractDataAdapter {
   /**
    * Returns the raw total supply of a wrapped token on the current chain.
    *
-   * @param wrappedTokenId - Identifier of the wrapped token.
+   * @param tokenId - Identifier of the wrapped token.
    * @returns The raw total supply as a bigint (not normalized).
    */
-  getRawTotalSupply = async (token: RosenChainToken) => {
-    const tokenDetail = await this.explorerApi.v1.getApiV1TokensP1(token.tokenId);
+  getRawTotalSupply = async (tokenId: string) => {
+    const tokenDetail = await this.explorerApi.v1.getApiV1TokensP1(tokenId);
     if (tokenDetail) {
-      this.logger.debug(
-        `Total supply of token [${token.tokenId}] is [${tokenDetail.emissionAmount}]`,
-      );
+      this.logger.debug(`Total supply of token [${tokenId}] is [${tokenDetail.emissionAmount}]`);
       return tokenDetail.emissionAmount;
     }
-    throw Error(`Total supply of token [${token.tokenId}] is not calculable`);
+    throw Error(`Total supply of token [${tokenId}] is not calculable`);
   };
 }
