@@ -1,5 +1,11 @@
 # @rosen-network/cardano
 
+## 3.0.3
+
+### Patch Changes
+
+- Add API token support for Cardano Koios requests
+
 ## 3.0.2
 
 ### Patch Changes
