@@ -1,5 +1,11 @@
 # @rosen-bridge/token-icons
 
+## 0.3.0
+
+### Minor Changes
+
+- Refactor token icon package to use standalone SVG assets
+
 ## 0.2.1
 
 ### Patch Changes

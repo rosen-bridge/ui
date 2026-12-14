@@ -1,5 +1,12 @@
 # @rosen-ui/firo-wallet
 
+## 0.1.7
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 0.1.6
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @rosen-ui/shake-wallet
 
+## 0.2.2
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 0.2.1
 
 ### Patch Changes

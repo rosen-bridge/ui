@@ -1,5 +1,11 @@
 # @rosen-bridge/ui-kit
 
+## 6.3.2
+
+### Patch Changes
+
+- Fix Token component fallback not displaying when the icon fails to load
+
 ## 6.3.1
 
 ### Patch Changes

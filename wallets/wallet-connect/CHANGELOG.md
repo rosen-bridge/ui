@@ -1,5 +1,13 @@
 # @rosen-ui/wallet-connect
 
+## 0.3.8
+
+### Patch Changes
+
+- Normalize empty provider responses when fetching balances
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 0.3.7
 
 ### Patch Changes
