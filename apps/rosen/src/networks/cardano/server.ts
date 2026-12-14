@@ -10,36 +10,36 @@ import {
   setTxWitnessSet as setTxWitnessSetCore,
 } from '@rosen-network/cardano';
 
-import { wrap } from '@/safeServerAction';
+import { toSafeAction } from '@/safeServerAction';
 import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
-export const calculateFee = wrap(calculateFeeCore, {
+export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   traceKey: 'cardano:calculateFee',
 });
 
-export const decodeWasmValue = wrap(decodeWasmValueCore, {
+export const decodeWasmValue = toSafeAction(decodeWasmValueCore, {
   cache: Infinity,
   traceKey: 'cardano:decodeWasmValue',
 });
 
-export const generateLockTx = wrap(generateLockTxCore(getTokenMap), {
+export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'cardano:generateLockTx',
 });
 
-export const getMaxTransfer = wrap(getMaxTransferCore(getTokenMap), {
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   traceKey: 'cardano:getMaxTransfer',
 });
 
-export const getMinTransfer = wrap(getMinTransferCreator(getTokenMap), {
+export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   traceKey: 'cardano:getMinTransfer',
 });
 
-export const setTxWitnessSet = wrap(setTxWitnessSetCore, {
+export const setTxWitnessSet = toSafeAction(setTxWitnessSetCore, {
   traceKey: 'cardano:setTxWitnessSet',
 });
 
-export const validateAddress = wrap(validateAddressCore, {
+export const validateAddress = toSafeAction(validateAddressCore, {
   cache: Infinity,
   traceKey: 'cardano:validateAddress',
 });

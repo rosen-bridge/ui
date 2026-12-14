@@ -47,6 +47,7 @@ type EventListItem = Omit<ObservationEntity, 'requestId'> &
     fromChain: Network;
     toChain: Network;
     lockToken?: TokenEntity;
+    originalToken?: TokenEntity;
   };
 
 type EventListItemWithTotal = {
@@ -206,6 +207,11 @@ export const getEvents = async (filters: Filter): Promise<EventListItemWithTotal
     .leftJoin(EventTriggerEntity, 'ete', 'ete.eventId = oe.requestId')
     .leftJoin(TokenEntity, 'te', 'te.id = oe.sourceChainTokenId')
     .leftJoin(
+      TokenEntity,
+      'ote',
+      'ote.ergoSideTokenId = te.ergoSideTokenId AND ote.isResident = true',
+    )
+    .leftJoin(
       EventStatusOverrideEntity,
       'esoe',
       'esoe.eventId = oe.requestId AND (esoe.triggerTxId IS NULL OR esoe.triggerTxId = ete.txId)',
@@ -229,6 +235,7 @@ export const getEvents = async (filters: Filter): Promise<EventListItemWithTotal
       'ete.spendTxId AS "spendTxId"',
       'ete.txId AS "triggerTxId"',
       'to_jsonb(te) AS "lockToken"',
+      'to_jsonb(ote) AS "originalToken"',
       `CASE WHEN esoe.id IS NULL THEN NULL ELSE JSONB_BUILD_OBJECT('status', esoe.status, 'reason', esoe.reason, 'severity', esoe.severity) END AS "statusOverride"`,
       'COALESCE(ete.result, \'processing\') AS "status"',
       `${toDecimal('oe.amount')} AS "amountWithDecimal"`,
@@ -302,6 +309,11 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
     .leftJoin(EventTriggerEntity, 'ete', 'ete.eventId = oe.requestId')
     .leftJoin(TokenEntity, 'te', 'te.id = oe.sourceChainTokenId')
     .leftJoin(
+      TokenEntity,
+      'ote',
+      'ote.ergoSideTokenId = te.ergoSideTokenId AND ote.isResident = true',
+    )
+    .leftJoin(
       EventStatusOverrideEntity,
       'esoe',
       'esoe.eventId = oe.requestId AND (esoe.triggerTxId IS NULL OR esoe.triggerTxId = ete.txId)',
@@ -325,6 +337,7 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
       'ete.spendTxId AS "spendTxId"',
       'ete.txId AS "triggerTxId"',
       'to_jsonb(te) AS "lockToken"',
+      'to_jsonb(ote) AS "originalToken"',
       `CASE WHEN esoe.id IS NULL THEN NULL ELSE JSONB_BUILD_OBJECT('status', esoe.status, 'reason', esoe.reason, 'severity', esoe.severity) END AS "statusOverride"`,
     ])
     .where('oe.requestId = :id', { id })
@@ -332,25 +345,17 @@ export const getEvent = async (id: string): Promise<EventDetailsType[]> => {
 
   if (!events.length) throw new NotFoundError(`Event with id [${id}] not found`);
 
-  const ergoSideTokenIds = events.map((event) => event.lockToken?.ergoSideTokenId).filter(Boolean);
-
-  const tokens = await tokenRepository.findBy({
-    isResident: true,
-    ergoSideTokenId: In(ergoSideTokenIds),
-  });
-
-  const tokensByErgoSideTokenId = new Map(tokens.map((token) => [token.ergoSideTokenId, token]));
-
   const result = events.map(async ({ statusOverride, ...event }) => {
     if (!event.lockToken) throw new Error(`Event [${event.eventId}] has no lock token`);
 
-    const token = tokensByErgoSideTokenId.get(event.lockToken.ergoSideTokenId);
-
-    if (!token) {
-      throw new Error(`Lock token for event [${event.eventId}] not found in the token table`);
+    if (!event.originalToken) {
+      throw new Error(`Original token for event [${event.eventId}] not found in the token table`);
     }
 
-    const price = await tokenPriceAction.getLatestTokenPrice(token.id, event.timestamp);
+    const price = await tokenPriceAction.getLatestTokenPrice(
+      event.originalToken.id,
+      event.timestamp,
+    );
 
     let status: EventDetailsType['status'];
     let timestamps: EventDetailsType['timestamps'] = {};

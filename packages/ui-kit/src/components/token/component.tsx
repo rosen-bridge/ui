@@ -61,10 +61,14 @@ export type TokenBaseProps = ElementBaseProps<'div', TokenOwnProps>;
 
 export type TokenProps = OverridableType<TokenBaseProps, TokenOverrides, 'value'>;
 
-const DEFAULT_NETWORK: TokenMeta = {
+const DEFAULT_TOKEN: TokenMeta = {
   label: 'Unsupported token',
   logo: '',
 };
+
+const definedOnly = <T extends object>(value?: T): Partial<T> | undefined =>
+  value &&
+  (Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>);
 
 /**
  * Displays a token with an avatar and its name.
@@ -86,7 +90,10 @@ export const Token = (props: TokenProps) => {
   const showLabel = variant !== 'logo';
   const showLogo = variant !== 'label';
 
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [imageStatus, setImageStatus] = useState<{
+    src?: string;
+    state?: 'loaded' | 'error';
+  }>({});
 
   const [isVisible, setIsVisible] = useState(false);
 
@@ -125,7 +132,7 @@ export const Token = (props: TokenProps) => {
   }, [resolver, value]);
 
   const resolved = useMemo(
-    () => Object.assign({}, DEFAULT_NETWORK, fallback, meta),
+    () => Object.assign({}, DEFAULT_TOKEN, definedOnly(fallback), definedOnly(meta)),
     [fallback, meta],
   );
 
@@ -133,7 +140,12 @@ export const Token = (props: TokenProps) => {
 
   const displayLogo = logo || resolved.logo;
 
-  const isLoading = loading || resolving || (!!displayLogo && !isLoaded);
+  const isLoaded = imageStatus.src === displayLogo && imageStatus.state === 'loaded';
+  const hasError = imageStatus.src === displayLogo && imageStatus.state === 'error';
+
+  const isImageLoading = showLogo && !!displayLogo && !isLoaded && !hasError;
+
+  const isLoading = loading || resolving || isImageLoading;
 
   useEffect(() => {
     if (!ref.current) return;
@@ -156,13 +168,14 @@ export const Token = (props: TokenProps) => {
 
   return (
     <div data-variant={variant} {...rest} ref={ref}>
-      {showLogo && !!displayLogo && isVisible && (
+      {showLogo && !!displayLogo && isVisible && !resolving && !hasError && (
         <Image
+          key={displayLogo}
           alt={`Token ${displayLabel}`}
-          src={displayLogo}
-          loading="lazy"
           width={40}
           height={40}
+          {...slots?.logo}
+          src={displayLogo}
           style={{
             width: '2em',
             height: '2em',
@@ -173,13 +186,19 @@ export const Token = (props: TokenProps) => {
             pointerEvents: isLoading ? 'none' : 'auto',
             background: 'rgb(245, 245, 245)',
             padding: '2px',
+            ...slots?.logo?.style,
           }}
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setIsLoaded(true)}
-          {...slots?.logo}
+          onLoad={(event) => {
+            setImageStatus({ src: displayLogo, state: 'loaded' });
+            slots?.logo?.onLoad?.(event);
+          }}
+          onError={(event) => {
+            setImageStatus({ src: displayLogo, state: 'error' });
+            slots?.logo?.onError?.(event);
+          }}
         />
       )}
-      {showLogo && (!displayLogo || isLoading) && (
+      {showLogo && (!displayLogo || hasError || isLoading) && (
         <Avatar
           background="secondary-light"
           color="secondary"

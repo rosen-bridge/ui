@@ -1,10 +1,11 @@
 import type { RosenChainToken } from '@rosen-bridge/tokens';
-import type { ErgoTxProxy } from '@rosen-network/ergo';
+import type { EipWalletApi, ErgoBoxProxy, ErgoTxProxy } from '@rosen-network/ergo';
 import { ErgoNetwork } from '@rosen-network/ergo/dist/client';
 import { NETWORKS } from '@rosen-ui/constants';
 import type { Network } from '@rosen-ui/types';
 import {
   ConnectionTimeoutError,
+  InteractionError,
   SubmitTransactionError,
   UnsupportedChainError,
   UserDeniedTransactionSignatureError,
@@ -85,11 +86,23 @@ export class NautilusWallet extends Wallet<NautilusWalletConfig> {
       throw new UnsupportedChainError(this.name, this.currentChain);
     }
 
-    const wallet = await this.api.getContext();
+    let wallet: EipWalletApi;
+
+    try {
+      wallet = await this.api.getContext();
+    } catch (error) {
+      throw new InteractionError(this.name, error);
+    }
 
     const userAddress = await this.getAddress();
 
-    const walletUtxos = await wallet.get_utxos();
+    let walletUtxos: ErgoBoxProxy[] | undefined;
+
+    try {
+      walletUtxos = await wallet.get_utxos();
+    } catch (error) {
+      throw new UtxoFetchError(this.name, error);
+    }
 
     if (!walletUtxos) throw new UtxoFetchError(this.name);
 

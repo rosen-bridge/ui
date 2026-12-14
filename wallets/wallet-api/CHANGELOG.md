@@ -1,5 +1,11 @@
 # @rosen-ui/wallet-api
 
+## 3.2.6
+
+### Patch Changes
+
+- Improve error handling during balance fetching and conversion
+
 ## 3.2.5
 
 ### Patch Changes

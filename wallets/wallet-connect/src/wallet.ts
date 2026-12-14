@@ -180,7 +180,9 @@ export class WalletConnect<Config extends WalletConnectConfig> extends Wallet<Co
       };
     }
 
-    return await this.provider.request(request);
+    const amount = await this.provider.request<string>(request);
+
+    return amount === '0x' ? '0' : amount;
   };
 
   ensureCorrectChain = async () => {

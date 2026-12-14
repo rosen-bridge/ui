@@ -1,6 +1,6 @@
 {
   "name": "@rosen-bridge/token-icons",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": "true",
   "description": "A token icon set, used in Rosen apps",
   "repository": {
@@ -11,22 +11,16 @@
   "author": "Rosen Team",
   "type": "module",
   "exports": {
-    ".": "./dist/index.js"
+    "./package.json": "./package.json",
+    "./*": "./dist/*"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "node ./generate.js && tsdown && npm run lint",
+    "build": "node ./generate.js",
     "lint": "biome check --write",
-    "lint:check": "biome check",
-    "type-check": "tsc"
-  },
-  "devDependencies": {
-    "glob": "^11.1.0",
-    "tsdown": "^0.22.14"
+    "lint:check": "biome check"
   },
   "engines": {
     "node": ">=22.18.0",

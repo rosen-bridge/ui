@@ -4,7 +4,6 @@ import NextImage from 'next/image';
 import NextLink from 'next/link';
 
 import * as icons from '@rosen-bridge/icons';
-import * as tokenIcons from '@rosen-bridge/token-icons';
 import {
   type ConfigContextType,
   ConfigProvider,
@@ -18,7 +17,7 @@ import { batch } from '@rosen-ui/utils';
 
 import { Actions } from './app/(main)/Actions';
 import { getTokensByIds } from './backend/tokens/actions';
-import { unwrap } from './safeServerAction';
+import { fromSafeAction } from './safeServerAction';
 
 declare module '@rosen-bridge/ui-kit' {
   interface ColorOverrides extends Record<DefaultColor, true> {
@@ -39,15 +38,14 @@ declare module '@rosen-bridge/ui-kit' {
 }
 
 const resolveToken: TokenProps['resolver'] = batch<string, TokenMeta>(async (ids) => {
-  const data = await unwrap(getTokensByIds)(ids);
+  const data = await fromSafeAction(getTokensByIds)(ids);
 
   const result: Record<string, TokenMeta> = {};
 
   for (const token of data) {
     result[token.id] = {
       label: token.name,
-      // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Keep it
-      logo: tokenIcons[`Token_${token.ergoSideTokenId}` as keyof typeof tokenIcons],
+      logo: `/icons/tokens/${token.ergoSideTokenId}.svg`,
     };
   }
 

@@ -75,7 +75,7 @@ export const POST = defineRoute({
     const message = `${params.triggerTxId}${params.eventId}${params.status}${txData}${timestampSeconds}`;
 
     // verify signature
-    const verified = await ecdsa.verify(message, params.signature, params.pk);
+    const verified = await ecdsa.verify(message, params.signature, params.pk).catch(() => false);
     if (!verified) {
       throw new AccessDeniedError('signature verification failed');
     }

@@ -1,5 +1,12 @@
 # @rosen-ui/xverse-wallet
 
+## 0.5.8
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/wallet-api@3.2.6
+
 ## 0.5.7
 
 ### Patch Changes
