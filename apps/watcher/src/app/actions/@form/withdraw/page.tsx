@@ -27,16 +27,13 @@ import { fetcher, mutatorWithHeaders } from '@rosen-ui/swr-helpers';
 import { getNonDecimalString, getTxURL } from '@rosen-ui/utils';
 
 import { useInfo, useToken } from '@/hooks';
-import type {
-  ApiAddressAssetsResponse,
-  ApiWithdrawRequestBody,
-  ApiWithdrawResponse,
-} from '@/types/api';
+import type { ApiWithdrawRequestBody, ApiWithdrawResponse } from '@/types/api';
 
 import {
   type TokenAmountCompatibleFormSchema,
   TokenAmountTextField,
 } from '../../TokenAmountTextField';
+import { loadAssets } from './assets';
 
 interface Form extends TokenAmountCompatibleFormSchema {
   address: string;
@@ -47,11 +44,11 @@ const WithdrawForm = () => {
   const { confirm } = useConfirm();
   const toast = useToast();
 
-  const { data, isLoading: isTokensListLoading } = useSWR<ApiAddressAssetsResponse>(
-    '/address/assets',
-    fetcher,
-    {},
-  );
+  const {
+    data,
+    error: assetsError,
+    isLoading: isTokensListLoading,
+  } = useSWR(['/address/assets', { all: true }] as const, ([url]) => loadAssets(url, fetcher));
 
   const { token: ergToken, isLoading: isErgTokenLoading } = useToken('erg');
   const { apiKey } = useApiKey();
@@ -112,12 +109,13 @@ const WithdrawForm = () => {
       keepDirty: false,
       keepTouched: false,
     });
-    if (tokens && !tokenIdField.value) {
+    if (tokens && !selectedToken) {
       resetField('tokenId', { defaultValue: tokens?.[0]?.tokenId ?? '' });
     }
-  }, [tokens, resetField, tokenIdField.value]);
+  }, [tokens, resetField, selectedToken]);
 
   const submit = async () => {
+    if (!selectedToken || assetsError) return;
     try {
       const response = await trigger({
         data: {
@@ -125,7 +123,7 @@ const WithdrawForm = () => {
           tokens: [
             {
               tokenId: formData.tokenId,
-              amount: BigInt(getNonDecimalString(formData.amount, selectedToken!.decimals)),
+              amount: BigInt(getNonDecimalString(formData.amount, selectedToken.decimals)),
             },
           ],
         },
@@ -181,7 +179,7 @@ const WithdrawForm = () => {
     });
   };
 
-  const disabled = isTokensListLoading || isErgTokenLoading || !ergToken?.amount;
+  const disabled = isTokensListLoading || !!assetsError || isErgTokenLoading || !ergToken?.amount;
 
   const renderAddressTextField = () => (
     <TextField
@@ -218,6 +216,8 @@ const WithdrawForm = () => {
       variant="filled"
       label="Token"
       select={!isTokensListLoading}
+      error={!!assetsError}
+      helperText={assetsError ? 'Could not load all tokens. Please try again.' : undefined}
       InputProps={{
         disableUnderline: true,
         startAdornment: isTokensListLoading && (
@@ -267,7 +267,10 @@ const WithdrawForm = () => {
             {renderTokenAmountTextField()}
           </Stack>
           <ApiKeyDialogProtectedAction>
-            <SubmitButton disabled={!formState.isValid || disabled} loading={isWithdrawPending}>
+            <SubmitButton
+              disabled={!formState.isValid || disabled || !selectedToken}
+              loading={isWithdrawPending}
+            >
               Withdraw
             </SubmitButton>
           </ApiKeyDialogProtectedAction>
