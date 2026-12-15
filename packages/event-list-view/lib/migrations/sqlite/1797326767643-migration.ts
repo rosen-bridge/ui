@@ -1,11 +1,14 @@
 import type { MigrationInterface, QueryRunner } from '@rosen-bridge/extended-typeorm';
 
-export class Migration1792259579000 implements MigrationInterface {
-  name = 'Migration1792259579000';
+/**
+ * sqlite has no materialized views, so a plain view is used
+ */
+export class Migration1797326767643 implements MigrationInterface {
+  name = 'Migration1797326767643';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-      CREATE MATERIALIZED VIEW "event_list_view" AS
+      CREATE VIEW "event_list_view" AS
       SELECT
         oe."id" AS "id",
         oe."fromChain" AS "fromChain",
@@ -68,19 +71,12 @@ export class Migration1792259579000 implements MigrationInterface {
       LEFT JOIN "event_trigger_entity" ete ON ete."eventId" = oe."requestId"
       LEFT JOIN "token_entity" te ON te."id" = oe."sourceChainTokenId"
       LEFT JOIN "aggregated_status_entity" ase ON ase."triggerTxId" = ete."txId"
-      WITH DATA
-    `);
-    await queryRunner.query(`
-      CREATE UNIQUE INDEX "IDX_event_list_view_id_triggerId" ON "event_list_view" ("id", "triggerId")
-    `);
-    await queryRunner.query(`
-      CREATE INDEX "IDX_event_list_view_timestamp" ON "event_list_view" ("timestamp")
     `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-      DROP MATERIALIZED VIEW "event_list_view"
+      DROP VIEW "event_list_view"
     `);
   }
 }

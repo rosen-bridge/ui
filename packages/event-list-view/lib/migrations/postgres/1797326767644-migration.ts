@@ -9,8 +9,8 @@ const SOURCE_TABLES = ['observation_entity', 'event_trigger_entity', 'aggregated
  * notify `event_list_view_refresh` on every insert, update and delete of the
  * source tables, except updates that leave a row unchanged
  */
-export class Migration1792259579002 implements MigrationInterface {
-  name = 'Migration1792259579002';
+export class Migration1797326767644 implements MigrationInterface {
+  name = 'Migration1797326767644';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`

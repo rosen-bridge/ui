@@ -1,8 +1,8 @@
-import { Migration1792259579000 } from './postgres/1792259579000-migration';
-import { Migration1792259579002 } from './postgres/1792259579002-migration';
-import { Migration1792259579001 } from './sqlite/1792259579001-migration';
+import { Migration1797326767642 } from './postgres/1797326767642-migration';
+import { Migration1797326767644 } from './postgres/1797326767644-migration';
+import { Migration1797326767643 } from './sqlite/1797326767643-migration';
 
 export default {
-  postgres: [Migration1792259579000, Migration1792259579002],
-  sqlite: [Migration1792259579001],
+  postgres: [Migration1797326767642, Migration1797326767644],
+  sqlite: [Migration1797326767643],
 };
