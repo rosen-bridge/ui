@@ -8,6 +8,7 @@ import {
   OPERATORS_EQUALITY,
 } from '@rosen-bridge/ui-kit';
 import { NETWORKS, NETWORKS_KEYS } from '@rosen-ui/constants';
+import { EVENT_LIST_VIEW_STATUS_LABELS } from '@rosen-ui/event-list-view';
 
 export const getFilters = (tokenMap: TokenMap): Filter[] => [
   {
@@ -114,32 +115,10 @@ export const getFilters = (tokenMap: TokenMap): Filter[] => [
     operators: [OPERATOR_IS, OPERATOR_NOT],
     input: {
       type: 'select',
-      options: [
-        { label: 'Created', value: 'CREATED' },
-        { label: 'Triggered', value: 'TRIGGERED' },
-        { label: 'Payment Pending', value: 'PAYMENT_PENDING' },
-        { label: 'Payment Approved', value: 'PAYMENT_APPROVED' },
-        { label: 'Signing Payment', value: 'PAYMENT_SIGNING' },
-        { label: 'Payment Signed', value: 'PAYMENT_SIGNED' },
-        { label: 'Payment Sent', value: 'PAYMENT_SENT' },
-        { label: 'Paid', value: 'PAID' },
-        { label: 'Payment Aborted', value: 'PAYMENT_ABORTED' },
-        { label: 'Payment Stalled', value: 'PAYMENT_STALLED' },
-        { label: 'Reward Pending', value: 'REWARD_PENDING' },
-        { label: 'Reward Approved', value: 'REWARD_APPROVED' },
-        { label: 'Signing Reward', value: 'REWARD_SIGNING' },
-        { label: 'Reward Signed', value: 'REWARD_SIGNED' },
-        { label: 'Reward Sent', value: 'REWARD_SENT' },
-        { label: 'Rewarded', value: 'REWARDED' },
-        { label: 'Reward Aborted', value: 'REWARD_ABORTED' },
-        { label: 'Reward Stalled', value: 'REWARD_STALLED' },
-        { label: 'Completed', value: 'COMPLETED' },
-        { label: 'Fraud', value: 'FRAUD' },
-        { label: 'Unknown', value: 'UNKNOWN' },
-        { label: 'Rejected', value: 'REJECTED' },
-        { label: 'Reached Limit', value: 'REACHED_LIMIT' },
-        { label: 'Timeout', value: 'TIMEOUT' },
-      ],
+      options: Object.entries(EVENT_LIST_VIEW_STATUS_LABELS).map(([value, label]) => ({
+        label,
+        value,
+      })),
     },
   },
   {
