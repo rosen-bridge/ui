@@ -128,6 +128,8 @@ const startApp = async () => {
   }
 
   await listenEventListViewRefresh(dataSource, {
+    delay: 5000,
+    relistenDelay: 30000,
     onError: (error) => logger.error(`cannot refresh event list view due to error: ${error}`),
   });
   logger.info('event list view refresh listener started successfully');

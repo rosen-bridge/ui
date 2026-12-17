@@ -54,8 +54,15 @@ export const getDataSource = (
   postgresUrl: string,
   postgresUseSSL: boolean,
   postgresLogging: boolean,
+  options?: {
+    extra?: {
+      keepAlive?: boolean;
+      keepAliveInitialDelayMillis?: number;
+    };
+  },
 ) => {
   return new DataSource({
+    ...options,
     type: 'postgres',
     url: postgresUrl,
     synchronize: false,
