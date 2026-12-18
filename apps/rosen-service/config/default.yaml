@@ -103,6 +103,13 @@ chains:
       explorer:
         url: https://hsd.ergexplorer.com
     blockCleanupActive: true
+  decred:
+    active: false
+    scanInterval: 300
+    adapter:
+      explorer:
+        url: https://data.dcr.pw
+    blockCleanupActive: true
 commitmentExtractor:
   initialize:
     active: false

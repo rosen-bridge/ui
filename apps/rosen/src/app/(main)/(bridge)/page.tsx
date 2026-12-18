@@ -111,6 +111,16 @@ const RosenBridge = () => {
                     </Alert>
                   </div>
                 )}
+                {methods.watch('source') === NETWORKS.decred.key && (
+                  <div className="rosen-bridge-page-alert">
+                    <Alert severity="warning">
+                      Use only Decred Koban (or a CLI raw transaction via dcrwallet) to bridge from
+                      Decred. Legacy wallets such as Decrediton ignore the op_return parameter in
+                      payment URIs and may send funds without bridge metadata, resulting in loss of
+                      funds.
+                    </Alert>
+                  </div>
+                )}
                 <div className="rosen-bridge-page-action">
                   <SubmitButton />
                 </div>

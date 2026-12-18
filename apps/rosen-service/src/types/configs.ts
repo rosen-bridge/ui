@@ -139,6 +139,49 @@ export interface Chains {
   binance: ChainsBinance;
   firo: ChainsFiro;
   handshake: ChainsHandshake;
+  decred: ChainsDecred;
+}
+
+export interface ChainsDecred {
+  active: boolean;
+  initialHeight?: number;
+  scanInterval: number;
+  adapter: ChainsDecredAdapter;
+  blockRetrieveGap?: number;
+  method?: 'rpc' | 'dcrdata';
+  rpc: ChainsDecredRpc;
+  dcrdata: ChainsDecredDcrdata;
+  blockCleanupActive?: boolean;
+}
+
+export interface ChainsDecredDcrdata {
+  connections: ChainsDecredDcrdataConnections[];
+}
+
+export interface ChainsDecredDcrdataConnections {
+  url?: string;
+  timeout?: number;
+}
+
+export interface ChainsDecredRpc {
+  connections: ChainsDecredRpcConnections[];
+}
+
+export interface ChainsDecredRpcConnections {
+  url?: string;
+  timeout?: number;
+  username?: string;
+  password?: string;
+  cert?: string;
+}
+
+export interface ChainsDecredAdapter {
+  extraAddresses: string[];
+  explorer: ChainsDecredAdapterExplorer;
+}
+
+export interface ChainsDecredAdapterExplorer {
+  url?: string;
 }
 
 export interface ChainsHandshake {

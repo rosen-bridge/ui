@@ -8,6 +8,7 @@ import {
   BitcoinRunesDataAdapter,
   CardanoKoiosDataAdapter,
   type ChainsAdapters,
+  DecredExplorerDataAdapter,
   DogeBlockCypherDataAdapter,
   ErgoExplorerDataAdapter,
   EthereumEvmRpcDataAdapter,
@@ -234,6 +235,14 @@ export class AssetDataAdapterService extends AbstractAssetDataAdapterService {
               tokenMap,
               configs.chains.handshake.adapter.explorer.url,
               this.logger.child('handshakeExplorerDataAdapter'),
+            );
+            break;
+          case NETWORKS.decred.key:
+            this.adapters[NETWORKS[chain].key] = new DecredExplorerDataAdapter(
+              addresses,
+              tokenMap,
+              configs.chains.decred.adapter.explorer.url,
+              this.logger.child('decredExplorerDataAdapter'),
             );
             break;
         }

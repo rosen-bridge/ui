@@ -2,6 +2,7 @@ import {
   getBinanceScanner,
   getBitcoinScanner,
   getCardanoScanner,
+  getDecredScanner,
   getDogeScanner,
   getEthereumScanner,
   getFiroScanner,
@@ -152,6 +153,14 @@ export class ScannerService extends AbstractScannerService {
         case NETWORKS.handshake.key:
           if (configs.chains.handshake.active) {
             this.scanners[NETWORKS.handshake.key] = await getHandshakeScanner(
+              this.dataSource,
+              this.tokenMap,
+            );
+          }
+          break;
+        case NETWORKS.decred.key:
+          if (configs.chains.decred.active) {
+            this.scanners[NETWORKS.decred.key] = await getDecredScanner(
               this.dataSource,
               this.tokenMap,
             );

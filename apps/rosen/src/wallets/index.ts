@@ -1,5 +1,6 @@
 import './base';
 
+export * from './decred';
 export * from './eternl';
 export * from './firo';
 export * from './lace';

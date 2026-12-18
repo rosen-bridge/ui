@@ -11,6 +11,7 @@ const baseAddressURLs: { [key in Network]: string } = {
   [NETWORKS.doge.key]: 'https://blockexplorer.one/dogecoin/mainnet/address',
   [NETWORKS.firo.key]: 'https://explorer.firo.org/address',
   [NETWORKS.handshake.key]: 'https://shakeshift.com/address',
+  [NETWORKS.decred.key]: 'https://data.dcr.pw/address',
 };
 
 export const getAddressUrl = (network?: Network, address?: string): string | undefined => {
