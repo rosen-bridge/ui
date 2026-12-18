@@ -4,6 +4,7 @@ import type { BinanceEvmRpcDataAdapter } from './binanceEvmRpcDataAdapter';
 import type { BitcoinEsploraDataAdapter } from './bitcoinEsploraDataAdapter';
 import type { BitcoinRunesDataAdapter } from './bitcoinRunsDataAdapter';
 import type { CardanoKoiosDataAdapter } from './cardanoKoiosDataAdapter';
+import type { DecredExplorerDataAdapter } from './decredExplorerDataAdapter';
 import type { DogeBlockCypherDataAdapter } from './dogeBlockCypherDataAdapter';
 import type { ErgoExplorerDataAdapter } from './ergoExplorerDataAdapter';
 import type { EthereumEvmRpcDataAdapter } from './ethereumEvmRpcDataAdapter';
@@ -40,7 +41,8 @@ export type ChainsAdapters =
   | CardanoKoiosDataAdapter
   | DogeBlockCypherDataAdapter
   | FiroExplorerDataAdapter
-  | HandshakeExplorerDataAdapter;
+  | HandshakeExplorerDataAdapter
+  | DecredExplorerDataAdapter;
 
 export interface ErgoExplorerDataAdapterAuthParams {
   explorerUrl: string;

@@ -3,6 +3,7 @@ export { BinanceEvmRpcDataAdapter } from './binanceEvmRpcDataAdapter';
 export { BitcoinEsploraDataAdapter } from './bitcoinEsploraDataAdapter';
 export { BitcoinRunesDataAdapter } from './bitcoinRunsDataAdapter';
 export { CardanoKoiosDataAdapter } from './cardanoKoiosDataAdapter';
+export { DecredExplorerDataAdapter } from './decredExplorerDataAdapter';
 export { DogeBlockCypherDataAdapter } from './dogeBlockCypherDataAdapter';
 export { ErgoExplorerDataAdapter } from './ergoExplorerDataAdapter';
 export { EthereumEvmRpcDataAdapter } from './ethereumEvmRpcDataAdapter';

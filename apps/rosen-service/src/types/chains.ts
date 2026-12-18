@@ -3,6 +3,7 @@ import {
   BINANCE_BLOCK_TIME,
   BITCOIN_BLOCK_TIME,
   CARDANO_BLOCK_TIME,
+  DECRED_BLOCK_TIME,
   DOGE_BLOCK_TIME,
   ERGO_BLOCK_TIME,
   ETHEREUM_BLOCK_TIME,
@@ -50,4 +51,5 @@ export const BLOCK_TIMES: Record<ChainsWithScanner, number> = {
   binance: BINANCE_BLOCK_TIME,
   firo: FIRO_BLOCK_TIME,
   handshake: HANDSHAKE_BLOCK_TIME,
+  decred: DECRED_BLOCK_TIME,
 };

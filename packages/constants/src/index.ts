@@ -75,6 +75,14 @@ export const NETWORKS = {
     id: '',
     hasTokenSupport: false,
   },
+  'decred': {
+    index: 10,
+    key: 'decred',
+    label: 'Decred',
+    nativeToken: 'dcr',
+    id: '',
+    hasTokenSupport: false,
+  },
 } as const;
 
 export const NETWORKS_KEYS = Object.values(NETWORKS).map((network) => network.key);

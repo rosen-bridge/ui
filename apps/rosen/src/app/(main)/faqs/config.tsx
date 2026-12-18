@@ -53,7 +53,7 @@ export const faqs: FAQ[] = [
       {
         question: 'Which chains are supported?',
         answer:
-          'Ergo, Cardano, Bitcoin, Bitcoin Runes, Dogecoin, Ethereum, BNB Chain (shown as Binance in the app), Firo and Handshake.',
+          'Ergo, Cardano, Bitcoin, Bitcoin Runes, Dogecoin, Ethereum, BNB Chain (shown as Binance in the app), Firo, Handshake and Decred.',
       },
       {
         question: 'Why is a token or route not available?',
@@ -263,6 +263,10 @@ export const faqs: FAQ[] = [
                 <TableGridCell>Firo</TableGridCell>
                 <TableGridCell>Campfire, Stack Wallet, Firo-Qt (by QR code)</TableGridCell>
               </TableGridRow>
+              <TableGridRow>
+                <TableGridCell>Decred</TableGridCell>
+                <TableGridCell>Decred Koban (by QR code or payment URI)</TableGridCell>
+              </TableGridRow>
             </TableGridBody>
           </TableGrid>
         ),
@@ -276,6 +280,11 @@ export const faqs: FAQ[] = [
         question: 'Which wallet should I use for Firo?',
         answer:
           'Use only the latest version of Campfire, Stack Wallet or Firo-Qt, and send from your transparent balance, not Spark. Scan or copy the transfer details exactly as shown. Other wallets, such as Firo Electrum, are not supported. They do not include these details, so the bridge does not process the transfer and you may lose your funds.',
+      },
+      {
+        question: 'Which wallet should I use for Decred?',
+        answer:
+          'Use Decred Koban to scan the QR code or open the decred: payment URI so the required OP_RETURN bridge metadata is attached automatically (with software, Trezor or Ledger signing). Do not paste the decred: URI into wallets that ignore the op_return parameter, such as Decrediton, because the transfer would be sent without bridge details and would not be processed.',
       },
       {
         question: 'Can I use Nami?',

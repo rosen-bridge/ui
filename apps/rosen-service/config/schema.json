@@ -2183,6 +2183,209 @@
             ]
           }
         }
+      },
+      "decred": {
+        "type": "object",
+        "children": {
+          "active": {
+            "type": "boolean",
+            "description": "decred activation state",
+            "default": false,
+            "validations": [
+              {
+                "required": true,
+                "error": "decred activation state must be set"
+              }
+            ]
+          },
+          "initialHeight": {
+            "type": "number",
+            "description": "decred initial height",
+            "validations": [
+              {
+                "required": true,
+                "when": {
+                  "path": "chains.decred.active",
+                  "value": true
+                },
+                "error": "decred initial height must be specified"
+              }
+            ]
+          },
+          "scanInterval": {
+            "type": "number",
+            "default": 300,
+            "description": "decred scanInterval threshold in seconds",
+            "validations": [
+              {
+                "required": true,
+                "error": "decred scanInterval must be specified (in seconds)"
+              }
+            ]
+          },
+          "adapter": {
+            "type": "object",
+            "children": {
+              "extraAddresses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "explorer": {
+                "type": "object",
+                "children": {
+                  "url": {
+                    "type": "string",
+                    "description": "decred adapter explorer URL",
+                    "default": "https://data.dcr.pw",
+                    "validations": [
+                      {
+                        "required": true,
+                        "when": {
+                          "path": "chains.decred.active",
+                          "value": true
+                        },
+                        "error": "decred adapter explorer URL must be specified"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "blockRetrieveGap": {
+            "type": "number",
+            "description": "decred blockRetrieveGap threshold in seconds"
+          },
+          "method": {
+            "type": "string",
+            "description": "decred network connection method",
+            "validations": [
+              {
+                "required": true,
+                "error": "decred network connection method must be set",
+                "when": {
+                  "path": "chains.decred.active",
+                  "value": true
+                }
+              },
+              {
+                "choices": ["rpc", "dcrdata"]
+              }
+            ]
+          },
+          "rpc": {
+            "type": "object",
+            "children": {
+              "connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "children": {
+                    "url": {
+                      "type": "string",
+                      "description": "decred rpc url",
+                      "validations": [
+                        {
+                          "required": true,
+                          "error": "decred rpc url must be specified",
+                          "when": {
+                            "path": "chains.decred.method",
+                            "value": "rpc"
+                          }
+                        }
+                      ]
+                    },
+                    "timeout": {
+                      "type": "number",
+                      "default": 100,
+                      "description": "decred rpc timeout threshold in seconds",
+                      "validations": [
+                        {
+                          "required": true,
+                          "error": "decred rpc timeout must be specified (in seconds)",
+                          "when": {
+                            "path": "chains.decred.method",
+                            "value": "rpc"
+                          }
+                        }
+                      ]
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "string"
+                    },
+                    "cert": {
+                      "type": "string",
+                      "description": "decred rpc TLS certificate PEM or file path"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dcrdata": {
+            "type": "object",
+            "children": {
+              "connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "children": {
+                    "url": {
+                      "type": "string",
+                      "default": "https://data.dcr.pw",
+                      "description": "decred dcrdata url",
+                      "validations": [
+                        {
+                          "required": true,
+                          "error": "decred dcrdata url must be specified",
+                          "when": {
+                            "path": "chains.decred.method",
+                            "value": "dcrdata"
+                          }
+                        }
+                      ]
+                    },
+                    "timeout": {
+                      "type": "number",
+                      "default": 100,
+                      "description": "decred dcrdata timeout threshold in seconds",
+                      "validations": [
+                        {
+                          "required": true,
+                          "error": "decred dcrdata timeout must be specified (in seconds)",
+                          "when": {
+                            "path": "chains.decred.method",
+                            "value": "dcrdata"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "blockCleanupActive": {
+            "type": "boolean",
+            "description": "decred block cleanup activation state",
+            "default": true,
+            "validations": [
+              {
+                "required": true,
+                "when": {
+                  "path": "chains.decred.active",
+                  "value": true
+                },
+                "error": "decred block cleanup activation state must be set"
+              }
+            ]
+          }
+        }
       }
     }
   },

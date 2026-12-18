@@ -54,6 +54,7 @@ export { default as Binance } from './networks/binance.svg';
 export { default as Bitcoin } from './networks/bitcoin.svg';
 export { default as BitcoinRunes } from './networks/bitcoin-runes.svg';
 export { default as Cardano } from './networks/cardano.svg';
+export { default as Decred } from './networks/decred.svg';
 export { default as Doge } from './networks/doge.svg';
 export { default as Ergo } from './networks/ergo.svg';
 export { default as Ethereum } from './networks/ethereum.svg';

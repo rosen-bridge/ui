@@ -102,6 +102,7 @@ export const env = createEnv({
     BITCOIN_RUNES_API: z.url(),
     BITCOIN_RUNES_SECRET: z.string().check(z.minLength(1)),
     HANDSHAKE_RPC_API: z.url(),
+    DECRED_EXPLORER_API: z.url(),
   },
   client: {
     NEXT_PUBLIC_ALLOWED_PKS: jsonEnv(
@@ -162,6 +163,7 @@ export const env = createEnv({
     BITCOIN_RUNES_API: process.env.BITCOIN_RUNES_API,
     BITCOIN_RUNES_SECRET: process.env.BITCOIN_RUNES_SECRET,
     HANDSHAKE_RPC_API: process.env.HANDSHAKE_RPC_API,
+    DECRED_EXPLORER_API: process.env.DECRED_EXPLORER_API,
 
     NEXT_PUBLIC_ALLOWED_PKS: process.env.NEXT_PUBLIC_ALLOWED_PKS,
     NEXT_PUBLIC_BLOCKED_TOKENS: process.env.NEXT_PUBLIC_BLOCKED_TOKENS,
