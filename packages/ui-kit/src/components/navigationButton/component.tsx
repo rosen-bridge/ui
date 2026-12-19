@@ -39,13 +39,6 @@ export const NavigationButton = (props: NavigationButtonProps) => {
       data-tablet-down={isTabletDown || undefined}
       data-disabled={disabled || undefined}
       aria-disabled={disabled}
-      onClick={(e) => {
-        if (disabled) {
-          e.preventDefault();
-          return;
-        }
-        router.push(href!);
-      }}
       {...rest}
     >
       <span className="RosenNavigationButton-startIcon">
