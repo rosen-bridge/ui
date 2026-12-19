@@ -55,6 +55,7 @@ export const useMaxTransfer = (): MaxTransferState => {
       !balance.amount ||
       balance.isLoading ||
       !network.selectedSource ||
+      !network.selectedTarget ||
       !transactionFormData.targetValue ||
       !transactionFormData.tokenValue ||
       !wallet.selected ||
@@ -63,14 +64,20 @@ export const useMaxTransfer = (): MaxTransferState => {
       return;
 
     startTransition(async () => {
-      if (!network.selectedSource || !transactionFormData.targetValue || !wallet.selected) return;
+      if (
+        !network.selectedSource ||
+        !network.selectedTarget ||
+        !transactionFormData.targetValue ||
+        !wallet.selected
+      )
+        return;
       try {
         const amount = await network.selectedSource.getMaxTransfer({
           balance: balance.amount,
           isNative: transactionFormData.tokenValue.type === 'native',
           eventData: {
             fromAddress: await wallet.selected.getAddress(),
-            toAddress: transactionFormData.walletAddressValue,
+            toAddress: network.selectedTarget.toSafeAddress(transactionFormData.walletAddressValue),
             toChain: transactionFormData.targetValue,
           },
         });
@@ -84,6 +91,7 @@ export const useMaxTransfer = (): MaxTransferState => {
     balance.amount,
     balance.isLoading,
     network.selectedSource,
+    network.selectedTarget,
     wallet.selected,
     hasAddressError,
     transactionFormData.targetValue,

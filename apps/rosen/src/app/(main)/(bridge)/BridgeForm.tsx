@@ -1,6 +1,6 @@
 'use client';
 
-import { type ChangeEvent, type SyntheticEvent, useCallback } from 'react';
+import { type ChangeEvent, type SyntheticEvent, useCallback, useEffect } from 'react';
 
 import type { RosenChainToken } from '@rosen-bridge/tokens';
 import {
@@ -117,6 +117,13 @@ export const BridgeForm = () => {
   const handleSelectMax = useCallback(() => {
     handleAmountChange(raw, true);
   }, [raw, handleAmountChange]);
+
+  const isAddressValid = !!addressField.value && !errors.walletAddress;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: revalidate the amount only when the address becomes valid
+  useEffect(() => {
+    if (isAddressValid && amountField.value) handleAmountChange(amountField.value, true);
+  }, [isAddressValid]);
 
   return (
     <>

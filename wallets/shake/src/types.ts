@@ -7,6 +7,7 @@ export interface ShakeWalletClient {
   getBalance(): Promise<{
     confirmed: number;
     unconfirmed: number;
+    lockedUnconfirmed: number;
   }>;
   sendRosenBridgeData(opts: {
     receiver: string;
