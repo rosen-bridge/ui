@@ -8,6 +8,7 @@ export interface ShakeWalletClient {
     confirmed: number;
     unconfirmed: number;
     lockedUnconfirmed: number;
+    spendable?: number;
   }>;
   sendRosenBridgeData(opts: {
     receiver: string;

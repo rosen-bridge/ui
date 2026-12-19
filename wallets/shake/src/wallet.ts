@@ -47,7 +47,8 @@ export class ShakeWallet extends Wallet<ShakeWalletConfig> {
 
   fetchBalance = async (): Promise<number | undefined> => {
     const balance = await this.client?.getBalance();
-    return balance && balance.unconfirmed - balance.lockedUnconfirmed;
+    // Older Shake versions don't report spendable
+    return balance && (balance.spendable ?? balance.unconfirmed - balance.lockedUnconfirmed);
   };
 
   isAvailable = (): boolean => {
