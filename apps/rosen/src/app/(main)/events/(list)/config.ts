@@ -8,6 +8,7 @@ import {
   OPERATORS_EQUALITY,
 } from '@rosen-bridge/ui-kit';
 import { NETWORKS, NETWORKS_KEYS } from '@rosen-ui/constants';
+import { EVENT_LIST_VIEW_STATUS_LABELS } from '@rosen-ui/event-list-view';
 
 export const getFilters = (tokenMap: TokenMap): Filter[] => [
   {
@@ -114,11 +115,10 @@ export const getFilters = (tokenMap: TokenMap): Filter[] => [
     operators: [OPERATOR_IS, OPERATOR_NOT],
     input: {
       type: 'select',
-      options: [
-        { label: 'Completed', value: 'COMPLETED' },
-        { label: 'Processing', value: 'processing' },
-        { label: 'Fraud', value: 'FRAUD' },
-      ],
+      options: Object.entries(EVENT_LIST_VIEW_STATUS_LABELS).map(([value, label]) => ({
+        label,
+        value,
+      })),
     },
   },
   {
