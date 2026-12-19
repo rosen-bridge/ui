@@ -57,13 +57,14 @@ export const getMaxTransferCreator =
       NETWORKS.doge.key,
     ).amount;
 
-    return balance < 0n || !isNative
-      ? 0n
-      : /**
-         * We need to subtract (utxos.length + 1) from the calculated value because
-         * of a bug in doge box selection
-         *
-         * local:ergo/rosen-bridge/utils#204
-         */
-        balance - offset - BigInt(utxos.length + 1);
+    if (balance < 0n || !isNative) return 0n;
+
+    /**
+     * We need to subtract (utxos.length + 1) from the calculated value because
+     * of a bug in doge box selection
+     *
+     * local:ergo/rosen-bridge/utils#204
+     */
+    const amount = balance - offset - BigInt(utxos.length + 1);
+    return amount < 0n ? 0n : amount;
   };
