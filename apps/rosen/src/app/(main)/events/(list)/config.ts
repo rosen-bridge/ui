@@ -8,7 +8,7 @@ import {
   OPERATORS_EQUALITY,
 } from '@rosen-bridge/ui-kit';
 import { NETWORKS, NETWORKS_KEYS } from '@rosen-ui/constants';
-import { EVENT_LIST_VIEW_STATUS_LABELS } from '@rosen-ui/event-list-view';
+import { EVENT_LIST_VIEW_STATUS_LABELS } from '@rosen-ui/event-list-view/constants';
 
 export const getFilters = (tokenMap: TokenMap): Filter[] => [
   {
