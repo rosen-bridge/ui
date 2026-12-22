@@ -108,18 +108,12 @@ export const useBridgeForm = () => {
 
             if (!selectedNetwork) return 'Could not find the selected source network';
 
-            const targetNetwork = Object.values(networks).find(
-              (network) => network.name === targetField.value,
-            );
-
-            if (!targetNetwork) return 'Could not find the selected target network';
-
             const maxTransfer = await selectedNetwork.getMaxTransfer({
               balance: await walletGlobalContext.selected.getBalance(tokenField.value),
               isNative: tokenField.value.type === 'native',
               eventData: {
                 fromAddress: await walletGlobalContext.selected.getAddress(),
-                toAddress: targetNetwork.toSafeAddress(addressField.value),
+                toAddress: addressField.value,
                 toChain: targetField.value as Network,
               },
             });
