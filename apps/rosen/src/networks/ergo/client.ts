@@ -8,5 +8,5 @@ import * as actions from './server';
 export const ergo = new ErgoNetwork({
   lockAddress: LOCK_ADDRESSES.ergo,
   nextHeightInterval: 5,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });

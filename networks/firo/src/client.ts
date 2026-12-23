@@ -1,21 +1,21 @@
 import { Firo as FiroIcon } from '@rosen-bridge/icons';
-import { Network, type NetworkConfig } from '@rosen-network/base/dist/network';
+import { Network, type NetworkConfig, type NetworkSDK } from '@rosen-network/base/dist/network';
 import { NETWORKS } from '@rosen-ui/constants';
 
 import type { generateLockTx } from './utils';
 
-type FiroNetworkConfig = Omit<NetworkConfig, 'getMaxTransfer'> & {
+export type FiroNetworkConfig = NetworkConfig;
+
+export type FiroNetworkSDK = Omit<NetworkSDK, 'getMaxTransfer'> & {
   generateLockTx: typeof generateLockTx;
 };
 
-export class FiroNetwork extends Network<FiroNetworkConfig> {
+export class FiroNetwork extends Network<FiroNetworkConfig, FiroNetworkSDK> {
   public label = NETWORKS.firo.label;
 
   public logo = FiroIcon;
 
   public name = NETWORKS.firo.key;
 
-  public generateLockTx: FiroNetworkConfig['generateLockTx'] = (...args) => {
-    return this.config.generateLockTx(...args);
-  };
+  public generateLockTx = this.sdk.generateLockTx;
 }

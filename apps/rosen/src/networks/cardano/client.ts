@@ -8,5 +8,5 @@ import * as actions from './server';
 export const cardano = new CardanoNetwork({
   lockAddress: LOCK_ADDRESSES.cardano,
   nextHeightInterval: 30,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });

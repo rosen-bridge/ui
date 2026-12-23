@@ -9,5 +9,5 @@ import * as actions from './server';
 export const bitcoinRunes = new BitcoinRunesNetwork({
   lockAddress: LOCK_ADDRESSES[NETWORKS['bitcoin-runes'].key],
   nextHeightInterval: 1,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });

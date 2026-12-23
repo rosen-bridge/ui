@@ -9,7 +9,7 @@ import type { getMinTransferCreator } from './getMinTransferCreator';
  */
 export type GetAddressBalance = (address: string) => Promise<bigint>;
 
-export interface NetworkMaxTransferParams {
+export type NetworkMaxTransferParams = {
   balance: RosenAmountValue;
   isNative: boolean;
   eventData: {
@@ -17,11 +17,14 @@ export interface NetworkMaxTransferParams {
     fromAddress: string;
     toAddress: string;
   };
-}
+};
 
-export interface NetworkConfig {
+export type NetworkConfig = {
   nextHeightInterval: number;
   lockAddress: string;
+};
+
+export type NetworkSDK = {
   calculateFee: CalculateFee;
   /**
    * Leave it out for networks that cannot fetch an address balance
@@ -33,9 +36,21 @@ export interface NetworkConfig {
   getMaxTransfer?(params: NetworkMaxTransferParams): Promise<RosenAmountValue>;
   getMinTransfer: ReturnType<ReturnType<typeof getMinTransferCreator>>;
   validateAddress(chain: NetworkName, walletAddress: string): Promise<boolean>;
-}
+};
 
-export abstract class Network<Config extends NetworkConfig = NetworkConfig> {
+export type NetworkSDKLoader<SDK extends NetworkSDK = NetworkSDK> = () => Promise<SDK>;
+
+export type NetworkOptions<
+  Config extends NetworkConfig = NetworkConfig,
+  SDK extends NetworkSDK = NetworkSDK,
+> = Config & {
+  sdkLoader: NetworkSDKLoader<SDK>;
+};
+
+export abstract class Network<
+  Config extends NetworkConfig = NetworkConfig,
+  SDK extends NetworkSDK = NetworkSDK,
+> {
   public abstract label: string;
 
   public lockAddress: string;
@@ -46,33 +61,33 @@ export abstract class Network<Config extends NetworkConfig = NetworkConfig> {
 
   public nextHeightInterval: number;
 
-  constructor(protected config: Config) {
+  protected sdk = new Proxy({} as SDK, {
+    get:
+      (_, key) =>
+      (...args: unknown[]) =>
+        this.config.sdkLoader().then((sdk: NetworkSDK) => Reflect.get(sdk, key)?.(...args)),
+  });
+
+  constructor(protected config: NetworkOptions<Config, SDK>) {
     this.nextHeightInterval = config.nextHeightInterval;
     this.lockAddress = config.lockAddress;
-
-    if (config.getAddressBalance) {
-      this.getAddressBalance = (address) => {
-        return this.config.getAddressBalance!(address);
-      };
-    }
   }
 
   public calculateFee: CalculateFee = (...args) => {
-    return this.config.calculateFee(...args);
+    return this.sdk.calculateFee(...args);
   };
 
   /**
-   * Only defined when the network config provides it
+   * Only defined by networks whose sdk provides it
    */
   public getAddressBalance?: GetAddressBalance;
 
   public getMaxTransfer = async (params: NetworkMaxTransferParams): Promise<RosenAmountValue> => {
-    if (!this.config.getMaxTransfer) return BigInt(Number.MAX_VALUE);
-    return this.config.getMaxTransfer(params);
+    return (await this.sdk.getMaxTransfer?.(params)) ?? BigInt(Number.MAX_VALUE);
   };
 
-  public getMinTransfer: NetworkConfig['getMinTransfer'] = (...args) => {
-    return this.config.getMinTransfer(...args);
+  public getMinTransfer: NetworkSDK['getMinTransfer'] = (...args) => {
+    return this.sdk.getMinTransfer(...args);
   };
 
   public toSafeAddress = (address: string): string => {
@@ -80,6 +95,6 @@ export abstract class Network<Config extends NetworkConfig = NetworkConfig> {
   };
 
   public validateAddress = (walletAddress: string): Promise<boolean> => {
-    return this.config.validateAddress(this.name, walletAddress);
+    return this.sdk.validateAddress(this.name, walletAddress);
   };
 }

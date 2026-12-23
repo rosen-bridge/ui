@@ -8,5 +8,5 @@ import * as actions from './server';
 export const binance = new BinanceNetwork({
   lockAddress: LOCK_ADDRESSES.binance,
   nextHeightInterval: 200,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });

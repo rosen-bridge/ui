@@ -8,5 +8,5 @@ import * as actions from './server';
 export const handshake = new HandshakeNetwork({
   lockAddress: LOCK_ADDRESSES.handshake,
   nextHeightInterval: 1,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });

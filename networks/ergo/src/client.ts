@@ -1,21 +1,21 @@
 import { Ergo as ErgoIcon } from '@rosen-bridge/icons';
-import { Network, type NetworkConfig } from '@rosen-network/base/dist/network';
+import { Network, type NetworkConfig, type NetworkSDK } from '@rosen-network/base/dist/network';
 import { NETWORKS } from '@rosen-ui/constants';
 
 import type { generateLockTx } from './generateLockTx';
 
-type ErgoNetworkConfig = NetworkConfig & {
+export type ErgoNetworkConfig = NetworkConfig;
+
+export type ErgoNetworkSDK = NetworkSDK & {
   generateLockTx: ReturnType<typeof generateLockTx>;
 };
 
-export class ErgoNetwork extends Network<ErgoNetworkConfig> {
+export class ErgoNetwork extends Network<ErgoNetworkConfig, ErgoNetworkSDK> {
   public label = NETWORKS.ergo.label;
 
   public logo = ErgoIcon;
 
   public name = NETWORKS.ergo.key;
 
-  public generateLockTx: ErgoNetworkConfig['generateLockTx'] = (...args) => {
-    return this.config.generateLockTx(...args);
-  };
+  public generateLockTx = this.sdk.generateLockTx;
 }

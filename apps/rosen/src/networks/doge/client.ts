@@ -8,5 +8,5 @@ import * as actions from './server';
 export const doge = new DogeNetwork({
   lockAddress: LOCK_ADDRESSES.doge,
   nextHeightInterval: 10,
-  ...fromSafeAction(actions),
+  sdkLoader: async () => fromSafeAction(actions),
 });
