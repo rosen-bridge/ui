@@ -27,9 +27,9 @@ type FromSafeAction<Input> = Input extends AnySafeAction
   ? UnsafeAction<Input>
   : { [Name in keyof Input]: UnsafeAction<Input[Name]> };
 
-type SafeActionOptions = {
+type SafeActionOptions<Args extends unknown[]> = {
   cache?: number;
-  schema?: ZodType;
+  schema?: ZodType<Args>;
   traceKey?: string;
 };
 
@@ -98,13 +98,13 @@ export const createSafeAction = ({
 
   const toSafeAction = <Args extends unknown[], Result>(
     action: (...args: Args) => Promise<Result>,
-    { cache, schema, traceKey }: SafeActionOptions = {},
+    { cache, schema, traceKey }: SafeActionOptions<NoInfer<Args>> = {},
   ): SafeAction<Args, Awaited<Result>> => {
     const store = cache ? createStore<{ result: Awaited<Result>; at: number }>(cacheSize) : null;
 
     const run = async (args: Args) => {
       try {
-        const input = schema ? (schema.parse(args) as Args) : args;
+        const input = schema ? schema.parse(args) : args;
         return { result: structuredClone(await action(...input)), at: Date.now() };
       } catch (error) {
         try {

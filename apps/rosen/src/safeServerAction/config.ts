@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 import { serializeError } from 'serialize-error';
+import { ZodError } from 'zod';
 
 import { InsufficientAssetsError } from '@rosen-network/base/dist/handleUncoveredAssets';
 
@@ -37,6 +38,8 @@ export const { toSafeAction, fromSafeAction } = createSafeAction({
       scope.setContext('safeAction', context);
 
       scope.setLevel('error');
+
+      if (error instanceof ZodError) scope.setFingerprint(['server-action-schema']);
 
       Sentry.captureException(error);
     });
