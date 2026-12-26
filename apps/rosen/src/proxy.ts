@@ -44,17 +44,24 @@ const getCORSHeaders = (origin: string) => {
 export async function proxy(request: NextRequest) {
   const ip = ipAddress(request) ?? '127.0.0.1';
 
+  const isApi = request.nextUrl.pathname.startsWith('/api/');
+
   try {
     const success = (await rateLimit?.limit(ip))?.success ?? true;
 
     if (!success) {
-      return Response.json('Too many requests', { status: 429 });
+      if (isApi) return Response.json('Too many requests', { status: 429 });
+
+      return new Response('Too many requests', {
+        status: 429,
+        headers: { 'Content-Type': 'text/plain' },
+      });
     }
   } catch (error) {
     /**
-     * Fail open. This runs on every API route, so an error here would take
-     * the whole API down, and a broken rate limiter is no reason to stop
-     * serving requests.
+     * Fail open. This runs on every API route and server action, so an error
+     * here would take the whole app down, and a broken rate limiter is no
+     * reason to stop serving requests.
      */
     Sentry.withScope((scope) => {
       scope.setTag('layer', 'rate-limit');
@@ -63,7 +70,8 @@ export async function proxy(request: NextRequest) {
     });
   }
 
-  const origin = request.headers.get('Origin');
+  const origin = isApi && request.headers.get('Origin');
+
   if (origin && isOriginAllowed(origin)) {
     return NextResponse.next({ headers: getCORSHeaders(origin) });
   }
@@ -72,5 +80,15 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  matcher: [
+    '/api/:path*',
+    {
+      source: '/:path*',
+      has: [{ type: 'header', key: 'next-action' }],
+    },
+    {
+      source: '/:path*',
+      has: [{ type: 'header', key: 'content-type', value: 'multipart/form-data.*' }],
+    },
+  ],
 };
