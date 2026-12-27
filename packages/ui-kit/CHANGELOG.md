@@ -1,5 +1,13 @@
 # @rosen-bridge/ui-kit
 
+## 6.3.3
+
+### Patch Changes
+
+- Add alias configuration to Vitest to fix path resolution in tests
+- Fix Payment Tx and Reward Tx display for custom statuses
+- Fix duplicate navigation in `NavigationButton`
+
 ## 6.3.2
 
 ### Patch Changes

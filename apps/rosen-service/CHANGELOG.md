@@ -1,5 +1,21 @@
 # @rosen-bridge/rosen-service
 
+## 5.2.0
+
+### Minor Changes
+
+- Refresh the event list view on start and whenever its source tables change
+- Store total supply of wrapped tokens in the database once instead of Redis
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/event-list-view@0.1.0
+  - @rosen-ui/asset-data-adapter@0.6.0
+  - @rosen-ui/asset-aggregator@0.3.0
+  - @rosen-ui/data-source@0.5.0
+  - @rosen-ui/rosen-statistics@0.1.3
+
 ## 5.1.1
 
 ### Patch Changes
