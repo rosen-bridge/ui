@@ -36,9 +36,10 @@ export abstract class AbstractAssetAction<Entity extends AbstractAssetEntity> {
    * Builds a unique string key of an asset from its primary key columns
    *
    * @param asset
+   * @param keyColumns property names of the primary key columns
    */
-  protected getKey(asset: Record<string, unknown>): string {
-    return JSON.stringify(this.keyColumns.map((column) => asset[column]));
+  protected getKey(asset: Record<string, unknown>, keyColumns: string[]): string {
+    return JSON.stringify(keyColumns.map((column) => asset[column]));
   }
 
   /**
@@ -62,13 +63,16 @@ export abstract class AbstractAssetAction<Entity extends AbstractAssetEntity> {
   keepOnly = async (assets: Omit<Entity, 'token'>[] | Omit<Entity, 'token'>) => {
     if (!Array.isArray(assets)) assets = [assets];
 
-    const keep = new Set(assets.map((asset) => this.getKey(asset as Record<string, unknown>)));
+    const keyColumns = this.keyColumns;
+    const keep = new Set(
+      assets.map((asset) => this.getKey(asset as Record<string, unknown>, keyColumns)),
+    );
     const stored = (await this.repository.find({
-      select: this.keyColumns as (keyof AbstractAssetEntity)[],
+      select: keyColumns as (keyof AbstractAssetEntity)[],
     })) as unknown as Record<string, unknown>[];
     const toRemove = stored
-      .filter((row) => !keep.has(this.getKey(row)))
-      .map((row) => Object.fromEntries(this.keyColumns.map((column) => [column, row[column]])));
+      .filter((row) => !keep.has(this.getKey(row, keyColumns)))
+      .map((row) => Object.fromEntries(keyColumns.map((column) => [column, row[column]])));
 
     await this.deleteInChunks(toRemove);
   };
