@@ -15,6 +15,7 @@ export class AssetAggregator {
   constructor(
     protected tokenMap: TokenMap,
     protected datasource: DataSource,
+    protected getChainAssetBalance: () => Promise<Partial<Record<NetworkItem, AssetBalance>>>,
     protected logger: AbstractLogger = new DummyLogger(),
   ) {
     this.lockedAssetAction = new LockedAssetAction(datasource, logger);
@@ -63,16 +64,27 @@ export class AssetAggregator {
   };
 
   /**
-   * Update the database by considering chainAssetBalanceInfo and totalSupply
+   * Reads stored (already wrapped) total supplies of the wrapped tokens from the
+   * database, grouped by chain. Tokens with no stored total supply are left out.
    *
-   * @param chainAssetBalanceInfo
-   * @param totalSupply
+   * @returns total supplies grouped by chain
    */
-  update = async (
-    chainAssetBalanceInfo: Partial<Record<NetworkItem, AssetBalance>>,
-    totalSupply: { [chain: string]: TotalSupply[] },
-  ) => {
+  protected getTotalSupplies = async (): Promise<{ [chain: string]: TotalSupply[] }> => {
+    const totalSupply: { [chain: string]: TotalSupply[] } = {};
+    for (const row of await this.tokenAction.getWithTotalSupply()) {
+      totalSupply[row.chain] ??= [];
+      totalSupply[row.chain].push({ assetId: row.id, totalSupply: row.totalSupply! });
+    }
+    return totalSupply;
+  };
+
+  /**
+   * Update the database by considering chain asset balances and total supplies
+   */
+  update = async () => {
     this.logger.debug('Starting asset aggregator update process');
+    const chainAssetBalanceInfo = await this.getChainAssetBalance();
+    const totalSupply = await this.getTotalSupplies();
     const analyzer = new TokensAnalyzer(
       chainAssetBalanceInfo,
       totalSupply,

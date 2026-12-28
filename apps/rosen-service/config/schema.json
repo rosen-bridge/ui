@@ -329,6 +329,17 @@
             "error": "data-aggregator interval must be specified (in seconds)"
           }
         ]
+      },
+      "totalSupplyInterval": {
+        "type": "number",
+        "default": 3600,
+        "description": "interval of fetching total supply of the wrapped tokens which are not stored yet, in seconds",
+        "validations": [
+          {
+            "required": true,
+            "error": "data-aggregator totalSupplyInterval must be specified (in seconds)"
+          }
+        ]
       }
     }
   },

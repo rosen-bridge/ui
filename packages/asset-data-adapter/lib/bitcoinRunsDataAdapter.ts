@@ -1,5 +1,5 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
-import type { RosenChainToken, TokenMap } from '@rosen-bridge/tokens';
+import type { TokenMap } from '@rosen-bridge/tokens';
 import { Axios } from '@rosen-clients/rate-limited-axios';
 import { NETWORKS } from '@rosen-ui/constants';
 
@@ -68,17 +68,17 @@ export class BitcoinRunesDataAdapter extends AbstractDataAdapter {
   /**
    * Fetch total supply for a rune
    *
-   * @param wrappedTokenId - Identifier of the wrapped token.
+   * @param tokenId - Identifier of the wrapped token.
    * @returns The raw total supply as a bigint (not normalized).
    */
-  getRawTotalSupply = async (token: RosenChainToken): Promise<bigint> => {
+  getRawTotalSupply = async (tokenId: string): Promise<bigint> => {
     const response = await this.client.get<UnisatResponse<RuneInfo>>(
-      `/v1/indexer/runes/${token.tokenId}/info`,
+      `/v1/indexer/runes/${tokenId}/info`,
     );
 
     const tokenDetail = response.data.data;
 
-    if (!tokenDetail) throw Error(`Total supply of token [${token.tokenId}] is not available`);
+    if (!tokenDetail) throw Error(`Total supply of token [${tokenId}] is not available`);
 
     return BigInt(tokenDetail.supply);
   };

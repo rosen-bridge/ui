@@ -6,6 +6,7 @@ import {
   type EventStatusProps,
   Identifier,
   type IdentifierProps,
+  InvalidValue,
   Label,
   LabelGroup,
   Network,
@@ -62,6 +63,8 @@ export type EventDetailsProps = OverridableType<
 export const EventDetails = (props: EventDetailsProps) => {
   const { loading, value, ...rest } = useConfig('EventDetails', props);
 
+  const isCustomStatus = typeof value?.status === 'object';
+
   return (
     <Columns gap={4} width="20rem" rule {...rest}>
       {'id' in value && (
@@ -113,22 +116,30 @@ export const EventDetails = (props: EventDetailsProps) => {
             )}
             {'paymentTxId' in value && (
               <Label label="Payment Tx" inset>
-                <Identifier
-                  copyable
-                  href={value.paymentTxIdUrl}
-                  loading={loading}
-                  value={value.paymentTxId}
-                />
+                {isCustomStatus ? (
+                  <InvalidValue />
+                ) : (
+                  <Identifier
+                    copyable
+                    href={value.paymentTxIdUrl}
+                    loading={loading}
+                    value={value.paymentTxId}
+                  />
+                )}
               </Label>
             )}
             {'spendTxId' in value && (
               <Label label="Reward Tx" inset>
-                <Identifier
-                  copyable
-                  href={value.spendTxIdUrl}
-                  loading={loading}
-                  value={value.spendTxId}
-                />
+                {isCustomStatus ? (
+                  <InvalidValue />
+                ) : (
+                  <Identifier
+                    copyable
+                    href={value.spendTxIdUrl}
+                    loading={loading}
+                    value={value.spendTxId}
+                  />
+                )}
               </Label>
             )}
           </LabelGroup>

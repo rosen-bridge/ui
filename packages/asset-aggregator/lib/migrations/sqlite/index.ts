@@ -4,3 +4,4 @@ export { Migration1716290876069 } from './1716290876069-migration';
 export { Migration1719839945219 } from './1719839945219-migration';
 export { Migration1757426872943 } from './1757426872943-migration';
 export { Migration1767776960633 } from './1767776960633-migration';
+export { Migration1795930192822 } from './1795930192822-migration';

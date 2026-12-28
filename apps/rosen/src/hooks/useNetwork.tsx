@@ -155,9 +155,9 @@ export const NetworkProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
-    setAvailableSources(Array.from(sources));
-    setAvailableTargets(Array.from(targets));
-    setAvailableTokens(Array.from(tokens));
+    setAvailableSources(Array.from(sources).sort((a, b) => a.label.localeCompare(b.label)));
+    setAvailableTargets(Array.from(targets).sort((a, b) => a.label.localeCompare(b.label)));
+    setAvailableTokens(Array.from(tokens).sort((a, b) => a.name.localeCompare(b.name)));
   }, [blacklist, tokenMap, sourceField.value, targetField.value, getNetwork]);
 
   const state = {

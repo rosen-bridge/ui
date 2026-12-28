@@ -1,5 +1,5 @@
 import type { AbstractLogger } from '@rosen-bridge/abstract-logger';
-import type { RosenChainToken, TokenMap } from '@rosen-bridge/tokens';
+import type { TokenMap } from '@rosen-bridge/tokens';
 import cardanoKoiosClientFactory from '@rosen-clients/cardano-koios';
 import { NETWORKS } from '@rosen-ui/constants';
 
@@ -74,21 +74,18 @@ export class CardanoKoiosDataAdapter extends AbstractDataAdapter {
   /**
    * Returns the raw total supply of a wrapped token on the current chain.
    *
-   * @param wrappedTokenId - Identifier of the wrapped token.
+   * @param tokenId - Identifier of the wrapped token.
    * @returns The raw total supply as a bigint (not normalized).
    */
-  getRawTotalSupply = async (token: RosenChainToken) => {
+  getRawTotalSupply = async (tokenId: string) => {
+    const [policyId, assetName = ''] = tokenId.split('.');
     const assetSummary = await this.koiosApi.assetInfo({
-      _asset_list: [[token.extra.policyId as string, token.extra.assetName as string]],
+      _asset_list: [[policyId, assetName]],
     });
     if (assetSummary.length && assetSummary[0].total_supply) {
-      this.logger.debug(
-        `Total supply of token [${token.extra.policyId}.${token.extra.assetName}] is [${assetSummary[0].total_supply}]`,
-      );
+      this.logger.debug(`Total supply of token [${tokenId}] is [${assetSummary[0].total_supply}]`);
       return BigInt(assetSummary[0].total_supply);
     }
-    throw Error(
-      `Total supply of token [${token.extra.policyId}.${token.extra.assetName}] is not calculable`,
-    );
+    throw Error(`Total supply of token [${tokenId}] is not calculable`);
   };
 }

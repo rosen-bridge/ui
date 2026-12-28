@@ -4,6 +4,7 @@ import { validateAddress as validateAddressCore } from '@rosen-network/base';
 import {
   calculateFee as calculateFeeCore,
   generateLockTx as generateLockTxCore,
+  getMaxTransferCreator as getMaxTransferCore,
   getMinTransferCreator,
 } from '@rosen-network/handshake';
 
@@ -17,6 +18,10 @@ export const calculateFee = toSafeAction(calculateFeeCore, {
 
 export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'handshake:generateLockTx',
+});
+
+export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
+  traceKey: 'handshake:getMaxTransfer',
 });
 
 export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {

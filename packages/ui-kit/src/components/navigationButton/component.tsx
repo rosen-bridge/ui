@@ -44,7 +44,6 @@ export const NavigationButton = (props: NavigationButtonProps) => {
           e.preventDefault();
           return;
         }
-        router.push(href!);
       }}
       {...rest}
     >

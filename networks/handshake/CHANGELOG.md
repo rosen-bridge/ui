@@ -1,5 +1,11 @@
 # @rosen-network/handshake
 
+## 0.2.2
+
+### Patch Changes
+
+- Implement `getMaxTransfer` for Handshake and use the spendable HNS as the Shake wallet balance
+
 ## 0.2.1
 
 ### Patch Changes

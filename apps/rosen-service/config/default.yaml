@@ -22,6 +22,7 @@ healthCheck:
   updateInterval: 60
 dataAggregator:
   interval: 60
+  totalSupplyInterval: 3600
 tokenMap:
   onChainTokenMapEnabled: true
   path: config/tokensMap.json

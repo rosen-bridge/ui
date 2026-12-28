@@ -10,6 +10,8 @@ import {
 import { NETWORKS } from '@rosen-ui/constants';
 import type { Network, RosenAmountValue } from '@rosen-ui/types';
 
+import { DATA_OUTPUT_HEX_LENGTH, MIN_DATA_OUTPUT_VALUE } from './constants';
+
 /**
  * generates metadata for lock transaction
  * @param toChain
@@ -42,6 +44,16 @@ export const generateOpReturnData = async (
   return Promise.resolve(
     toChainHex + bridgeFeeHex + networkFeeHex + addressLengthCode + addressHex,
   );
+};
+
+/**
+ * calculates total value of the lock tx data outputs (1000, 1001, ...)
+ * @param opReturnData
+ * @returns this is a UNWRAPPED-VALUE amount
+ */
+export const getDataOutputsValue = (opReturnData: string): bigint => {
+  const count = BigInt(Math.ceil(opReturnData.length / DATA_OUTPUT_HEX_LENGTH));
+  return count * MIN_DATA_OUTPUT_VALUE + (count * (count - 1n)) / 2n;
 };
 
 export type GenerateLockTxParams = {

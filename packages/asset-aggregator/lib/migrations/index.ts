@@ -6,6 +6,7 @@ import {
   Migration1757426014448,
   Migration1762606291770,
   Migration1767778012669,
+  Migration1795930243972,
 } from './postgres';
 import {
   Migration1707721120491,
@@ -14,6 +15,7 @@ import {
   Migration1719839945219,
   Migration1757426872943,
   Migration1767776960633,
+  Migration1795930192822,
 } from './sqlite';
 
 export const migrations = {
@@ -25,6 +27,7 @@ export const migrations = {
     Migration1757426014448,
     Migration1762606291770,
     Migration1767778012669,
+    Migration1795930243972,
   ],
   sqlite: [
     Migration1707721120491,
@@ -33,5 +36,6 @@ export const migrations = {
     Migration1716290876069,
     Migration1757426872943,
     Migration1767776960633,
+    Migration1795930192822,
   ],
 };

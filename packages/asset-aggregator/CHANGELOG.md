@@ -1,5 +1,11 @@
 # @rosen-ui/asset-aggregator
 
+## 0.3.0
+
+### Minor Changes
+
+- Store wrapped total supply on `TokenEntity` and read it from the database in `AssetAggregator.update`
+
 ## 0.2.2
 
 ### Patch Changes

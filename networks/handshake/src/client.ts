@@ -4,7 +4,7 @@ import { NETWORKS } from '@rosen-ui/constants';
 
 import type { generateLockTx } from './utils';
 
-type HandshakeNetworkConfig = Omit<NetworkConfig, 'getMaxTransfer'> & {
+type HandshakeNetworkConfig = NetworkConfig & {
   generateLockTx: ReturnType<typeof generateLockTx>;
 };
 

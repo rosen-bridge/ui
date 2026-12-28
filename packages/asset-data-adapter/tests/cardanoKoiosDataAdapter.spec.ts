@@ -55,7 +55,7 @@ describe('CardanoKoiosDataAdapter', () => {
      * @target should return total supply for existing wrapped token
      * @scenario
      * - adapter.koiosApi.assetInfo is mocked to return a single asset with total_supply
-     * - token.extra.policyId and token.extra.assetName match the mocked asset
+     * - token id `policy1.token1` matches the mocked asset
      * @expected
      * - method returns the total_supply as bigint
      * - assetInfo is called with correct _asset_list parameter
@@ -63,11 +63,9 @@ describe('CardanoKoiosDataAdapter', () => {
     it<TestContext>('should return total supply for existing wrapped token', async ({
       adapter,
     }) => {
-      const token = adapter['getAllWrappedTokens']().at(0)!;
-
       adapter['koiosApi'].assetInfo = vi.fn().mockResolvedValue([{ total_supply: '123456789' }]);
 
-      const result = await adapter.getRawTotalSupply(token);
+      const result = await adapter.getRawTotalSupply('policy1.token1');
 
       expect(result).toBe(123456789n);
       expect(adapter['koiosApi'].assetInfo).toHaveBeenCalledWith({
@@ -79,34 +77,30 @@ describe('CardanoKoiosDataAdapter', () => {
      * @target should throw if assetInfo returns empty array
      * @scenario
      * - adapter.koiosApi.assetInfo is mocked to return []
-     * - token.extra.policyId and token.extra.assetName are given
+     * - token id `policy1.token1` is given
      * @expected
      * - method throws an error indicating total supply is not calculable
      */
     it<TestContext>('should throw if assetInfo returns empty array', async ({ adapter }) => {
-      const token = adapter['getAllWrappedTokens']().at(0)!;
-
       adapter['koiosApi'].assetInfo = vi.fn().mockResolvedValue([]);
 
-      await expect(adapter.getRawTotalSupply(token)).rejects.toThrow();
+      await expect(adapter.getRawTotalSupply('policy1.token1')).rejects.toThrow();
     });
 
     /**
      * @target should throw if assetInfo returns object without total_supply
      * @scenario
      * - adapter.koiosApi.assetInfo is mocked to return [{}]
-     * - token.extra.policyId and token.extra.assetName are given
+     * - token id `policy1.token1` is given
      * @expected
      * - method throws an error indicating total supply is not calculable
      */
     it<TestContext>('should throw if assetInfo returns object without total_supply', async ({
       adapter,
     }) => {
-      const token = adapter['getAllWrappedTokens']().at(0)!;
-
       adapter['koiosApi'].assetInfo = vi.fn().mockResolvedValue([{}]);
 
-      await expect(adapter.getRawTotalSupply(token)).rejects.toThrow();
+      await expect(adapter.getRawTotalSupply('policy1.token1')).rejects.toThrow();
     });
   });
 });

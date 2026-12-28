@@ -1,5 +1,4 @@
 import { PeriodicTaskService } from '@rosen-bridge/service-manager';
-import type { TotalSupply } from '@rosen-ui/asset-aggregator';
 import type { ChainsAdapters } from '@rosen-ui/asset-data-adapter';
 
 export abstract class AbstractAssetDataAdapterService extends PeriodicTaskService {
@@ -19,11 +18,10 @@ export abstract class AbstractAssetDataAdapterService extends PeriodicTaskServic
   };
 
   /**
-   * Calculates total supply of the wrapped-tokens
+   * Fetches the total supply of the wrapped tokens which are not stored yet and
+   * stores them in the database
    *
-   * @returns { {[chain: string]: TotalSupply[]} }
+   * @returns void
    */
-  abstract getAssetsTotalSupply: () => Promise<{
-    [chain: string]: TotalSupply[];
-  }>;
+  abstract updateTotalSupply: () => Promise<void>;
 }
