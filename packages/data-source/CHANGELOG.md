@@ -1,5 +1,18 @@
 # @rosen-ui/data-source
 
+## 0.5.0
+
+### Minor Changes
+
+- Register the event list view entity and migrations
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-ui/event-list-view@0.1.0
+  - @rosen-ui/asset-aggregator@0.3.0
+  - @rosen-ui/rosen-statistics-entity@0.5.3
+
 ## 0.4.2
 
 ### Patch Changes

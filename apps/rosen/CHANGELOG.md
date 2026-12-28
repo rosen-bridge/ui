@@ -1,5 +1,26 @@
 # @rosen-bridge/rosen-app
 
+## 5.12.0
+
+### Minor Changes
+
+- Update `proxy.ts `to extend rate limiting to Server Actions and multipart requests
+- Read the event list and event details from the `event_list_view` materialized view
+- Sort source and target networks alphabetically in the Bridge Form
+
+### Patch Changes
+
+- Revalidate the bridge amount once the address becomes valid and normalize the address in max transfer calculation
+- Support all event statuses in the Events page status filter
+- Implement `getMaxTransfer` for Handshake and use the spendable HNS as the Shake wallet balance
+- Update dependencies
+  - @rosen-bridge/ui-kit@6.3.3
+  - @rosen-network/handshake@0.2.2
+  - @rosen-ui/asset-aggregator@0.3.0
+  - @rosen-ui/data-source@0.5.0
+  - @rosen-ui/event-list-view@0.1.0
+  - @rosen-ui/shake-wallet@0.2.3
+
 ## 5.11.0
 
 ### Minor Changes

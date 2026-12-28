@@ -1,5 +1,12 @@
 # @rosen-bridge/watcher-app
 
+## 4.5.7
+
+### Patch Changes
+
+- Update dependencies
+  - @rosen-bridge/ui-kit@6.3.3
+
 ## 4.5.6
 
 ### Patch Changes

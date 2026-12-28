@@ -1,5 +1,11 @@
 # @rosen-ui/asset-data-adapter
 
+## 0.6.0
+
+### Minor Changes
+
+- Replace `getAllTokensTotalSupply` with `getTotalSupplies(tokenIds)` and make `getRawTotalSupply` take a token id
+
 ## 0.5.1
 
 ### Patch Changes
