@@ -1,19 +1,47 @@
-**Issue Description:**
+**Dependencies:**
 
-<TBD / N/A>
+N/A
+
+**Description:**
+
+N/A
+
+<details>
+<summary>Details</summary>
+
+N/A
+
+</details>
 
 **Solution:**
 
-<TBD / N/A>
+N/A
 
-**Acceptance Conditions:**
+<details>
+<summary>Details</summary>
 
-<TBD / N/A>
+N/A
+
+</details>
+
+**Manual Verification:**
+
+N/A
+
+<details>
+<summary>Details</summary>
+
+N/A
+
+</details>
 
 **Required Unit Tests:**
 
-<TBD / N/A>
+N/A
 
-**Dependencies:**
+<details>
+<summary>Details</summary>
 
-<TBD / N/A>
+N/A
+
+</details>
