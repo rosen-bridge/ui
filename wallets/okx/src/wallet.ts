@@ -3,6 +3,7 @@ import { NETWORKS } from '@rosen-ui/constants';
 import type { Network } from '@rosen-ui/types';
 import {
   NonNativeSegWitAddressError,
+  OutdatedWalletError,
   SubmitTransactionError,
   UnsupportedChainError,
   UserDeniedTransactionSignatureError,
@@ -72,6 +73,10 @@ export class OKXWallet extends Wallet<OKXWalletConfig> {
       throw new UnsupportedChainError(this.name, this.currentChain);
     }
 
+    if (typeof this.api.pushPsbt !== 'function') {
+      throw new OutdatedWalletError(this.name);
+    }
+
     const userAddress = await this.getAddress();
 
     const psbtData = await this.currentNetwork.generateLockTx({
@@ -83,7 +88,7 @@ export class OKXWallet extends Wallet<OKXWalletConfig> {
 
     try {
       signedPsbtHex = await this.api.signPsbt(psbtData.psbt.hex, {
-        autoFinalized: false,
+        autoFinalized: true,
         toSignInputs: Array.from(Array(psbtData.inputSize).keys()).map((index) => ({
           address: userAddress,
           index: index,
@@ -94,7 +99,11 @@ export class OKXWallet extends Wallet<OKXWalletConfig> {
     }
 
     try {
-      return await this.currentNetwork.submitTransaction(signedPsbtHex, 'hex');
+      const txId = await this.api.pushPsbt(signedPsbtHex);
+
+      if (!txId) throw new Error('The wallet returned no transaction id');
+
+      return txId;
     } catch (error) {
       throw new SubmitTransactionError(this.name, error);
     }

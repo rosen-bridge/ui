@@ -53,6 +53,17 @@ export class UnavailableApiError extends WalletError {
   }
 }
 
+export class OutdatedWalletError extends WalletError {
+  constructor(
+    public wallet: string,
+    public cause?: unknown,
+  ) {
+    super(`Please update your [${wallet}] wallet to the latest version`, {
+      cause,
+    });
+  }
+}
+
 export class ChainSwitchingRejectedError extends WalletError {
   constructor(
     public wallet: string,

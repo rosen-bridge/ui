@@ -294,36 +294,26 @@ export async function* getAddressRunesUtxos(
  * @returns
  */
 export const getFeeRatio = async (): Promise<number> => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
+  const esploraUrl = process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API;
   const FEE_ESTIMATES = `${esploraUrl}/api/fee-estimates`;
   const res = await Axios.get<Record<string, number>>(FEE_ESTIMATES);
   return res.data[CONFIRMATION_TARGET];
 };
 
 /**
- * submits a transaction
- * @param serializedPsbt psbt in base64 or hex format
- * @param encoding psbt encoding ('base64' or 'hex')
+ * finalizes a signed PSBT and returns the raw transaction
+ * @param signedPsbtBase64 signed psbt in base64 format
  */
-export const submitTransaction = async (
-  serializedPsbt: string,
-  encoding: 'base64' | 'hex',
-): Promise<string> => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
-  const POST_TX = `${esploraUrl}/api/tx`;
-
-  const psbt =
-    encoding === 'base64' ? Psbt.fromBase64(serializedPsbt) : Psbt.fromHex(serializedPsbt);
-
+export const finalizeTransaction = async (signedPsbtBase64: string): Promise<string> => {
+  const psbt = Psbt.fromBase64(signedPsbtBase64);
   psbt.finalizeAllInputs();
-
-  const res = await Axios.post<string>(POST_TX, psbt.extractTransaction().toHex());
-
-  return res.data;
+  return psbt.extractTransaction().toHex();
 };
 
 export const getHeight = async (): Promise<number> => {
-  const response = await fetch(`${process.env.BITCOIN_ESPLORA_API}/api/blocks/tip/height`);
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API}/api/blocks/tip/height`,
+  );
 
   const height = await response.json();
 
@@ -399,7 +389,7 @@ export const generateFeeEstimatorWithAssumptions = (
 export async function* getEsploraAddressUtxos(
   address: string,
 ): AsyncGenerator<BitcoinRunesUtxo, undefined> {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
+  const esploraUrl = process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API;
   const GET_ADDRESS_UTXOS = `${esploraUrl}/api/address/${address}/utxo`;
   const response = await Axios.get<Array<EsploraUtxo>>(GET_ADDRESS_UTXOS);
 

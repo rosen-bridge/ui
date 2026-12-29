@@ -94,7 +94,6 @@ export const env = createEnv({
     CARDANO_KOIOS_API: z.url(),
     CARDANO_KOIOS_TOKEN: z.optional(z.string().check(z.minLength(1))),
     ERGO_EXPLORER_API: z.url(),
-    BITCOIN_ESPLORA_API: z.url(),
     DOGE_BLOCKCYPHER_API: z.url(),
     FIRO_EXPLORER_API: z.url(),
     ETHEREUM_RPC_API: z.url(),
@@ -104,6 +103,7 @@ export const env = createEnv({
     HANDSHAKE_RPC_API: z.url(),
   },
   client: {
+    NEXT_PUBLIC_BITCOIN_ESPLORA_API: z.url(),
     NEXT_PUBLIC_ALLOWED_PKS: jsonEnv(
       z.array(
         z.object({
@@ -154,7 +154,6 @@ export const env = createEnv({
     CARDANO_KOIOS_API: process.env.CARDANO_KOIOS_API,
     CARDANO_KOIOS_TOKEN: process.env.CARDANO_KOIOS_TOKEN,
     ERGO_EXPLORER_API: process.env.ERGO_EXPLORER_API,
-    BITCOIN_ESPLORA_API: process.env.BITCOIN_ESPLORA_API,
     DOGE_BLOCKCYPHER_API: process.env.DOGE_BLOCKCYPHER_API,
     FIRO_EXPLORER_API: process.env.FIRO_EXPLORER_API,
     ETHEREUM_RPC_API: process.env.ETHEREUM_RPC_API,
@@ -163,6 +162,7 @@ export const env = createEnv({
     BITCOIN_RUNES_SECRET: process.env.BITCOIN_RUNES_SECRET,
     HANDSHAKE_RPC_API: process.env.HANDSHAKE_RPC_API,
 
+    NEXT_PUBLIC_BITCOIN_ESPLORA_API: process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API,
     NEXT_PUBLIC_ALLOWED_PKS: process.env.NEXT_PUBLIC_ALLOWED_PKS,
     NEXT_PUBLIC_BLOCKED_TOKENS: process.env.NEXT_PUBLIC_BLOCKED_TOKENS,
     NEXT_PUBLIC_REOWN_PROJECT_ID: process.env.NEXT_PUBLIC_REOWN_PROJECT_ID,

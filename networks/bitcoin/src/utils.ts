@@ -5,7 +5,6 @@ import { encodeAddress } from '@rosen-bridge/address-codec';
 import {
   type CalculateFee,
   calculateFeeCreator,
-  type GetAddressBalance,
   getMinTransferCreator as getMinTransferCreatorBase,
 } from '@rosen-network/base';
 import { NETWORKS } from '@rosen-ui/constants';
@@ -16,7 +15,7 @@ import {
   SEGWIT_INPUT_WEIGHT_UNIT,
   SEGWIT_OUTPUT_WEIGHT_UNIT,
 } from './constants';
-import type { BitcoinUtxo, EsploraAddress, EsploraUtxo } from './types';
+import type { BitcoinUtxo, EsploraUtxo } from './types';
 
 /**
  * generates metadata for lock transaction
@@ -59,7 +58,7 @@ export const generateOpReturnData = async (
  * @returns
  */
 export const getAddressUtxos = async (address: string): Promise<Array<BitcoinUtxo>> => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
+  const esploraUrl = process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API;
   const GET_ADDRESS_UTXOS = `${esploraUrl}/api/address/${address}/utxo`;
   const res = await Axios.get<Array<EsploraUtxo>>(GET_ADDRESS_UTXOS);
   return res.data.map((utxo) => ({
@@ -70,25 +69,11 @@ export const getAddressUtxos = async (address: string): Promise<Array<BitcoinUtx
 };
 
 /**
- * gets address BTC balance from Esplora
- * @param address
- * @returns this is a UNWRAPPED-VALUE amount
- */
-export const getAddressBalance: GetAddressBalance = async (address) => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
-  const GET_ADDRESS = `${esploraUrl}/api/address/${address}`;
-  const res = await Axios.get<EsploraAddress>(GET_ADDRESS);
-
-  const chainStat = res.data.chain_stats;
-  return BigInt(chainStat.funded_txo_sum - chainStat.spent_txo_sum);
-};
-
-/**
  * gets current fee ratio of the network
  * @returns
  */
 export const getFeeRatio = async (): Promise<number> => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
+  const esploraUrl = process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API;
   const FEE_ESTIMATES = `${esploraUrl}/api/fee-estimates`;
   const res = await Axios.get<Record<string, number>>(FEE_ESTIMATES);
   return res.data[CONFIRMATION_TARGET];
@@ -131,22 +116,13 @@ export const estimateTxWeight = (
 };
 
 /**
- * submits a transaction
- * @param serializedPsbt psbt in base64 or hex format
- * @param encoding psbt encoding ('base64' or 'hex')
+ * finalizes a signed PSBT and returns the raw transaction
+ * @param signedPsbtBase64 signed psbt in base64 format
  */
-export const submitTransaction = async (
-  serializedPsbt: string,
-  encoding: 'base64' | 'hex',
-): Promise<string> => {
-  const esploraUrl = process.env.BITCOIN_ESPLORA_API;
-  const POST_TX = `${esploraUrl}/api/tx`;
-
-  const psbt =
-    encoding === 'base64' ? Psbt.fromBase64(serializedPsbt) : Psbt.fromHex(serializedPsbt);
+export const finalizeTransaction = async (signedPsbtBase64: string): Promise<string> => {
+  const psbt = Psbt.fromBase64(signedPsbtBase64);
   psbt.finalizeAllInputs();
-  const res = await Axios.post<string>(POST_TX, psbt.extractTransaction().toHex());
-  return res.data;
+  return psbt.extractTransaction().toHex();
 };
 
 export const isValidAddress = (addr: string) => {
@@ -177,7 +153,9 @@ export const isValidAddress = (addr: string) => {
 };
 
 export const getHeight = async (): Promise<number> => {
-  const response = await fetch(`${process.env.BITCOIN_ESPLORA_API}/api/blocks/tip/height`);
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_BITCOIN_ESPLORA_API}/api/blocks/tip/height`,
+  );
 
   const height = await response.json();
 

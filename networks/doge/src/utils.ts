@@ -1,11 +1,10 @@
 import Axios from 'axios';
-import { address, Psbt } from 'bitcoinjs-lib';
+import { address } from 'bitcoinjs-lib';
 
 import { encodeAddress } from '@rosen-bridge/address-codec';
 import {
   type CalculateFee,
   calculateFeeCreator,
-  type GetAddressBalance,
   getMinTransferCreator as getMinTransferCreatorBase,
 } from '@rosen-network/base';
 import { NETWORKS } from '@rosen-ui/constants';
@@ -85,18 +84,6 @@ export const getTxHex = async (txId: string): Promise<string> => {
 };
 
 /**
- * gets address Doge balance from BlockCypher
- * @param address
- * @returns this is a UNWRAPPED-VALUE amount
- */
-export const getAddressBalance: GetAddressBalance = async (address) => {
-  const blockcypherUrl = `${process.env.DOGE_BLOCKCYPHER_API}`;
-  const GET_ADDRESS = `${blockcypherUrl}/v1/doge/main/addrs/${address}`;
-  const res = await Axios.get<BlockCypherAddress>(GET_ADDRESS);
-  return BigInt(res.data.final_balance);
-};
-
-/**
  * gets current fee ratio of the network from BlockCypher
  * @returns
  */
@@ -136,29 +123,6 @@ export const estimateTxSize = (
     inputSize * DOGE_INPUT_SIZE + // inputs size
     outputSize * DOGE_OUTPUT_SIZE; // outputs size
   return x;
-};
-
-/**
- * submits a transaction to BlockCypher
- * @param serializedPsbt psbt in base64 or hex format
- * @param encoding psbt encoding ('base64' or 'hex')
- */
-export const submitTransaction = async (
-  serializedPsbt: string,
-  encoding: 'base64' | 'hex',
-): Promise<string> => {
-  const blockcypherUrl = `${process.env.DOGE_BLOCKCYPHER_API}`;
-  const POST_TX = `${blockcypherUrl}/v1/doge/main/txs/push`;
-
-  const psbt =
-    encoding === 'base64' ? Psbt.fromBase64(serializedPsbt) : Psbt.fromHex(serializedPsbt);
-  psbt.finalizeAllInputs();
-  const txHex = psbt.extractTransaction().toHex();
-
-  const res = await Axios.post<{ tx: { hash: string } }>(POST_TX, {
-    tx: txHex,
-  });
-  return res.data.tx.hash;
 };
 
 export const isValidAddress = (addr: string) => {

@@ -3,10 +3,10 @@
 import { validateAddress as validateAddressCore } from '@rosen-network/base';
 import {
   calculateFee as calculateFeeCore,
+  finalizeTransaction as finalizeTransactionCore,
   generateLockTx as generateLockTxCore,
   getMaxTransferCreator as getMaxTransferCore,
   getMinTransferCreator,
-  submitTransaction as submitTransactionCore,
 } from '@rosen-network/bitcoin-runes';
 
 import { toSafeAction } from '@/safeServerAction';
@@ -14,10 +14,10 @@ import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 
 import {
   calculateFeeArgsSchema,
+  finalizeTransactionArgsSchema,
   generateRunesLockTxArgsSchema,
   getMaxTransferArgsSchema,
   getMinTransferArgsSchema,
-  submitTransactionArgsSchema,
   validateAddressArgsSchema,
 } from '../schema';
 
@@ -25,6 +25,11 @@ export const calculateFee = toSafeAction(calculateFeeCore, {
   cache: 10 * 60 * 1000,
   schema: calculateFeeArgsSchema,
   traceKey: 'bitcoin-runes:calculateFee',
+});
+
+export const finalizeTransaction = toSafeAction(finalizeTransactionCore, {
+  schema: finalizeTransactionArgsSchema,
+  traceKey: 'bitcoin-runes:finalizeTransaction',
 });
 
 export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
@@ -40,11 +45,6 @@ export const getMaxTransfer = toSafeAction(getMaxTransferCore(), {
 export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   schema: getMinTransferArgsSchema,
   traceKey: 'bitcoin-runes:getMinTransfer',
-});
-
-export const submitTransaction = toSafeAction(submitTransactionCore, {
-  schema: submitTransactionArgsSchema,
-  traceKey: 'bitcoin-runes:submitTransaction',
 });
 
 export const validateAddress = toSafeAction(validateAddressCore, {

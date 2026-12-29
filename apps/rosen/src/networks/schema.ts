@@ -76,7 +76,12 @@ export const generateEvmLockTxArgsSchema = z.tuple([
   }),
 ]);
 
-export const getAddressBalanceArgsSchema = z.tuple([addressSchema]);
+export const finalizeTransactionArgsSchema = z.tuple([
+  z
+    .string()
+    .max(1_000_000)
+    .regex(/^cHNidP[a-zA-Z0-9+/]*={0,2}$/),
+]);
 
 export const getMaxTransferArgsSchema = z.tuple([
   z.object({
@@ -93,17 +98,6 @@ export const getMaxTransferArgsSchema = z.tuple([
 export const getMinTransferArgsSchema = z.tuple([rosenTokenSchema, networkNameSchema, hashSchema]);
 
 export const getTokensByIdsArgsSchema = z.tuple([z.array(tokenIdSchema).max(1000)]);
-
-export const submitTransactionArgsSchema = z.union([
-  z.tuple([hexSchema(1_000_000).regex(/^70736274ff/i), z.literal('hex')]),
-  z.tuple([
-    z
-      .string()
-      .max(1_000_000)
-      .regex(/^cHNidP[a-zA-Z0-9+/]*={0,2}$/),
-    z.literal('base64'),
-  ]),
-]);
 
 export const validateAddressArgsSchema = z.tuple([networkNameSchema, draftAddressSchema]);
 

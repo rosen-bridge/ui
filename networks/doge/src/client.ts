@@ -3,11 +3,9 @@ import { Network, type NetworkConfig } from '@rosen-network/base/dist/network';
 import { NETWORKS } from '@rosen-ui/constants';
 
 import type { generateLockTx } from './generateLockTx';
-import type { submitTransaction } from './utils';
 
 type DogeNetworkConfig = NetworkConfig & {
   generateLockTx: ReturnType<typeof generateLockTx>;
-  submitTransaction: typeof submitTransaction;
 };
 
 export class DogeNetwork extends Network<DogeNetworkConfig> {
@@ -19,9 +17,5 @@ export class DogeNetwork extends Network<DogeNetworkConfig> {
 
   public generateLockTx: DogeNetworkConfig['generateLockTx'] = (...args) => {
     return this.config.generateLockTx(...args);
-  };
-
-  public submitTransaction: DogeNetworkConfig['submitTransaction'] = (...args) => {
-    return this.config.submitTransaction(...args);
   };
 }

@@ -4,10 +4,8 @@ import { validateAddress as validateAddressCore } from '@rosen-network/base';
 import {
   calculateFee as calculateFeeCore,
   generateLockTx as generateLockTxCore,
-  getAddressBalance as getAddressBalanceCore,
   getMaxTransferCreator as getMaxTransferCore,
   getMinTransferCreator,
-  submitTransaction as submitTransactionCore,
 } from '@rosen-network/doge';
 
 import { toSafeAction } from '@/safeServerAction';
@@ -16,10 +14,8 @@ import { getTokenMap } from '@/tokenMap/getServerTokenMap';
 import {
   calculateFeeArgsSchema,
   generateUtxoLockTxArgsSchema,
-  getAddressBalanceArgsSchema,
   getMaxTransferArgsSchema,
   getMinTransferArgsSchema,
-  submitTransactionArgsSchema,
   validateAddressArgsSchema,
 } from '../schema';
 
@@ -34,12 +30,6 @@ export const generateLockTx = toSafeAction(generateLockTxCore(getTokenMap), {
   traceKey: 'doge:generateLockTx',
 });
 
-export const getAddressBalance = toSafeAction(getAddressBalanceCore, {
-  cache: 3000,
-  schema: getAddressBalanceArgsSchema,
-  traceKey: 'doge:getAddressBalance',
-});
-
 export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
   schema: getMaxTransferArgsSchema,
   traceKey: 'doge:getMaxTransfer',
@@ -48,11 +38,6 @@ export const getMaxTransfer = toSafeAction(getMaxTransferCore(getTokenMap), {
 export const getMinTransfer = toSafeAction(getMinTransferCreator(getTokenMap), {
   schema: getMinTransferArgsSchema,
   traceKey: 'doge:getMinTransfer',
-});
-
-export const submitTransaction = toSafeAction(submitTransactionCore, {
-  schema: submitTransactionArgsSchema,
-  traceKey: 'doge:submitTransaction',
 });
 
 export const validateAddress = toSafeAction(validateAddressCore, {

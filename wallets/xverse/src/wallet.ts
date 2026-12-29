@@ -155,59 +155,45 @@ export class XverseWallet extends Wallet<XverseWalletConfig> {
 
     const userAddress = await this.getAddress();
 
-    let signedPsbtBase64: string;
+    let psbt: string;
+    let signInputs: Record<string, number[]>;
 
     if (this.currentNetwork instanceof BitcoinRunesNetwork) {
       const { publicKey: userPublicKey } = (await this.findAddress(AddressPurpose.Ordinals))!;
       const { address: userPaymentAddress } = (await this.findAddress(AddressPurpose.Payment))!;
 
-      const { psbt, signInputs } = await this.currentNetwork.generateLockTx({
+      ({ psbt, signInputs } = await this.currentNetwork.generateLockTx({
         ...params,
         fromAddress: userAddress,
         fromPaymentAddress: userPaymentAddress,
         internalPubkey: userPublicKey,
-      });
-
-      try {
-        const response = await request('signPsbt', {
-          psbt,
-          signInputs,
-        });
-
-        if (response.status === 'error') {
-          throw response.error;
-        }
-
-        signedPsbtBase64 = response.result.psbt;
-      } catch (error) {
-        throw new UserDeniedTransactionSignatureError(this.name, error);
-      }
+      }));
     } else {
       const psbtData = await this.currentNetwork.generateLockTx({
         ...params,
         fromAddress: userAddress,
       });
 
-      try {
-        const response = await request('signPsbt', {
-          psbt: psbtData.psbt.base64,
-          signInputs: {
-            [userAddress]: Array.from(Array(psbtData.inputSize).keys()),
-          },
-        });
+      psbt = psbtData.psbt.base64;
+      signInputs = { [userAddress]: Array.from(Array(psbtData.inputSize).keys()) };
+    }
 
-        if (response.status === 'error') {
-          throw response.error;
-        }
+    let signedPsbtBase64: string;
 
-        signedPsbtBase64 = response.result.psbt;
-      } catch (error) {
-        throw new UserDeniedTransactionSignatureError(this.name, error);
-      }
+    try {
+      const response = await request('signPsbt', { psbt, signInputs });
+
+      if (response.status === 'error') throw response.error;
+
+      signedPsbtBase64 = response.result.psbt;
+    } catch (error) {
+      throw new UserDeniedTransactionSignatureError(this.name, error);
     }
 
     try {
-      return await this.currentNetwork.submitTransaction(signedPsbtBase64, 'base64');
+      const transactionHex = await this.currentNetwork.finalizeTransaction(signedPsbtBase64);
+
+      return await this.currentNetwork.submitTransaction(transactionHex);
     } catch (error) {
       throw new SubmitTransactionError(this.name, error);
     }

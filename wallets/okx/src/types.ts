@@ -29,6 +29,7 @@ declare global {
             toSignInputs: { address: string; index: number }[];
           },
         ) => Promise<string>;
+        pushPsbt?: (psbtHex: string) => Promise<string>;
       };
     };
   }
