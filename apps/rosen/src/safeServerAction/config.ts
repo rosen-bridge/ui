@@ -38,6 +38,10 @@ export const { toSafeAction, fromSafeAction } = createSafeAction({
 
       scope.setLevel('error');
 
+      if (error instanceof Error && error.name === 'ZodError') {
+        scope.setFingerprint(['server-action-schema']);
+      }
+
       Sentry.captureException(error);
     });
   },
