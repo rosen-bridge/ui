@@ -1,6 +1,6 @@
 import { Accordion as AccordionBaseUI } from '@base-ui/react/accordion';
 
-import { Icon, type IconProps, Transition, Typography, type TypographyProps } from '@/components';
+import { Icon, type IconProps, Text, type TextProps, Transition } from '@/components';
 import { useConfig } from '@/hooks';
 import type { ElementBaseProps, OverridableType } from '@/types';
 
@@ -15,7 +15,7 @@ export type AccordionHeaderOwnProps = {
   slots?: {
     collapseIcon?: IconProps;
     expandIcon?: IconProps;
-    title?: TypographyProps;
+    title?: TextProps;
   };
 };
 
@@ -36,14 +36,14 @@ export const AccordionHeader = (props: AccordionHeaderProps) => {
         className="RosenAccordionHeader-trigger"
         render={(triggerProps, { open }) => (
           <button type="button" {...triggerProps}>
-            <Typography
+            <Text
               className="RosenAccordionHeader-title"
               variant="body1"
               {...slots?.title}
-              component="span"
+              as="span"
             >
               {children}
-            </Typography>
+            </Text>
             <Transition>
               {open ? (
                 <Icon

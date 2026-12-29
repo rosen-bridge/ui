@@ -1,4 +1,4 @@
-import { Skeleton, Typography } from '@/components';
+import { Skeleton, Text } from '@/components';
 import { useConfig } from '@/hooks';
 import type { ElementBaseProps, OverridableType } from '@/types';
 import { calculateRelativeTime } from '@/utils';
@@ -38,28 +38,19 @@ export const RelativeTime = (props: RelativeTimeProps) => {
   return (
     <Skeleton disabled={!loading} variant="text">
       <div {...rest}>
-        {prefix && (
-          <Typography color="text-secondary" variant="body2">
-            {prefix}
-          </Typography>
-        )}
-        <Typography
-          color={displayText ? 'text-secondary' : 'text-primary'}
-          sx={{
-            fontSize: '18px',
-          }}
-        >
+        {prefix && <Text color="text-secondary">{prefix}</Text>}
+        <Text color={displayText ? 'text-secondary' : 'text-primary'} variant="body3">
           {displayText || number}
-        </Typography>
+        </Text>
         {unit && (
-          <Typography color="text-secondary" variant="body2">
+          <Text color="text-secondary" variant="body3">
             {unit}
-          </Typography>
+          </Text>
         )}
         {suffix && (
-          <Typography color="text-secondary" variant="body2">
+          <Text color="text-secondary" variant="body3">
             {suffix}
-          </Typography>
+          </Text>
         )}
       </div>
     </Skeleton>

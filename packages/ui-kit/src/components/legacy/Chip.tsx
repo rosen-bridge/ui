@@ -2,10 +2,9 @@ import { type ComponentProps, forwardRef, type HtmlHTMLAttributes, useMemo } fro
 
 import { styled } from '@mui/material';
 
-import { Skeleton } from '@/components';
+import { Skeleton, Text } from '@/components';
 
 import { Icon, type IconProps } from '../icon';
-import { Typography } from '../typography';
 
 /**
  * Props for the Chip component.
@@ -100,13 +99,13 @@ const ChipBase = forwardRef<HTMLDivElement, ChipBaseProps>((props, ref) => {
 
   const content = hasContent
     ? (children ?? (
-        <Typography
+        <Text
           color={clickable ? 'inherit' : undefined}
-          component={clickable ? 'span' : 'p'}
-          variant="body2"
+          as={clickable ? 'span' : 'p'}
+          variant="label1"
         >
           {label}
-        </Typography>
+        </Text>
       ))
     : 'Invalid';
 

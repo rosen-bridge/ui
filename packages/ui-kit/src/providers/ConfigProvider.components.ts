@@ -27,6 +27,15 @@ import type {
   ContainerProps,
   CopyButtonProps,
   DateTimeProps,
+  DialogActionProps,
+  DialogBodyProps,
+  DialogCloseButtonProps,
+  DialogDescriptionProps,
+  DialogFooterProps,
+  DialogHeaderProps,
+  DialogIconProps,
+  DialogProps,
+  DialogTitleProps,
   DurationProps,
   EmptyStateProps,
   EventCardProps,
@@ -80,7 +89,6 @@ import type {
   TooltipProps,
   TransitionProps,
   TruncateProps,
-  TypographyProps,
   ViewToggleProps,
   VirtualScrollProps,
 } from '@/components';
@@ -114,6 +122,15 @@ export type Components = {
   Container: ContainerProps;
   CopyButton: CopyButtonProps;
   DateTime: DateTimeProps;
+  Dialog: DialogProps;
+  DialogAction: DialogActionProps;
+  DialogBody: DialogBodyProps;
+  DialogCloseButton: DialogCloseButtonProps;
+  DialogDescription: DialogDescriptionProps;
+  DialogFooter: DialogFooterProps;
+  DialogHeader: DialogHeaderProps;
+  DialogIcon: DialogIconProps;
+  DialogTitle: DialogTitleProps;
   Duration: DurationProps;
   EventCard: EventCardProps;
   EventDetails: EventDetailsProps;
@@ -167,7 +184,6 @@ export type Components = {
   Tooltip: TooltipProps;
   Transition: TransitionProps;
   Truncate: TruncateProps;
-  Typography: TypographyProps;
   ViewToggle: ViewToggleProps;
   VirtualScroll: VirtualScrollProps;
 };

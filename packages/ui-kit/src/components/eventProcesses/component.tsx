@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
   Skeleton,
   Stack,
-  Typography,
+  Text,
 } from '@/components';
 import { useConfig } from '@/hooks';
 import type { ElementBaseProps, OverridableType } from '@/types';
@@ -62,7 +62,14 @@ export const EventProcesses = (props: EventProcessesProps) => {
             <div
               className={`RosenEventProcesses-chevron RosenEventProcesses-chevron--${item.state}`}
             >
-              <span className="RosenEventProcesses-title">{item.title}</span>
+              <Text
+                as="span"
+                variant="button4"
+                transform="uppercase"
+                className="RosenEventProcesses-title"
+              >
+                {item.title}
+              </Text>
               <span className="RosenEventProcesses-subtitle">{item.subtitle}</span>
               {!!item.subs?.length && (
                 <div className="RosenEventProcesses-steps">
@@ -86,14 +93,10 @@ export const EventProcesses = (props: EventProcessesProps) => {
                   </PopoverTrigger>
                   <PopoverBody offset={[0, 8]} style={{ width: '280px' }}>
                     <Stack spacing="4px">
-                      <Typography variant="h5" color="text-primary">
+                      <Text variant="heading4" color="text-primary">
                         {item.title}
-                      </Typography>
-                      {item.description && (
-                        <Typography variant="body2" color="text-secondary">
-                          {item.description}
-                        </Typography>
-                      )}
+                      </Text>
+                      {item.description && <Text color="text-secondary">{item.description}</Text>}
                       {item.datetime && (
                         <DateTime timestamp={item.datetime.getTime()} color="text-disabled" />
                       )}

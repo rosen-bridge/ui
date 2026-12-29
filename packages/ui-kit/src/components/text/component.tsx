@@ -26,6 +26,7 @@ const map: Record<NonNullable<TextProps['variant']>, ElementType> = {
   button1: 'span',
   button2: 'span',
   button3: 'span',
+  button4: 'span',
   code1: 'code',
   code2: 'code',
 };
@@ -54,6 +55,7 @@ export type TextOwnProps<T extends ElementType = 'p'> = {
     | 'button1'
     | 'button2'
     | 'button3'
+    | 'button4'
     | 'code1'
     | 'code2';
   weight?: 'bold' | 'normal';

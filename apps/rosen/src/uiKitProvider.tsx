@@ -63,10 +63,16 @@ const getUiKitConfig: () => ConfigContextType = () => ({
         },
       },
     },
+    CardTitle: {
+      defaultProps: {
+        color: 'text-secondary',
+        variant: 'heading3',
+      },
+    },
     DialogTitle: {
       defaultProps: {
         color: 'secondary-dark',
-        variant: 'h2',
+        variant: 'heading3',
       },
     },
     Icon: {
