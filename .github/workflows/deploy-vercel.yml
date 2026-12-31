@@ -3,12 +3,12 @@ name: Trigger Vercel Deploys via REST API
 on:
   push:
     branches:
-      - 'all/*'
-      - 'dev'
-      - 'master'
-      - 'rosen/*'
-      - 'guard/*'
-      - 'watcher/*'
+      - "all/*"
+      - "dev"
+      - "master"
+      - "rosen/*"
+      - "guard/*"
+      - "watcher/*"
 
 jobs:
   deploy-with-vercel-api:
@@ -27,13 +27,13 @@ jobs:
         include:
           - app: rosen
             project_env: ROSEN_PROJECT_ID
-            prefix: 'rosen/'
+            prefix: "rosen/"
           - app: guard
             project_env: GUARD_PROJECT_ID
-            prefix: 'guard/'
+            prefix: "guard/"
           - app: watcher
             project_env: WATCHER_PROJECT_ID
-            prefix: 'watcher/'
+            prefix: "watcher/"
 
     steps:
       - name: Trigger ${{ matrix.app }} deploy

@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: ['master', 'dev']
+    branches: ["master", "dev"]
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: "https://registry.npmjs.org"
 
       - name: Setup npm
         uses: rosen-bridge/operation/.github/actions/setup-npm@master

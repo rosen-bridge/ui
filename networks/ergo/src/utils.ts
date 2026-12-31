@@ -197,6 +197,7 @@ export const getCoveringBoxes = async (
     });
     if (isUseful || uncoveredNativeToken > 0n) {
       uncoveredNativeToken -=
+        // biome-ignore lint/complexity/useMathMinMax: Math.min does not support bigint.
         uncoveredNativeToken >= boxInfo.assets.nativeToken
           ? boxInfo.assets.nativeToken
           : uncoveredNativeToken;

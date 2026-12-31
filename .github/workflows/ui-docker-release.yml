@@ -5,7 +5,7 @@ on:
       - dev
   release:
     types:
-      - 'published'
+      - "published"
 
 jobs:
   build:

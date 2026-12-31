@@ -14,12 +14,14 @@ Follow these steps to set up and run your local version of Watcher App:
    - Set `axios.defaults.baseURL` to your Watcher Service API URL.
 
 3. **Install Dependencies and Build Packages**
+
    ```bash
    npm install
    cd apps/watcher
    npm run bootstrap
    ```
 4. **Launch the App**
+
    ```bash
    npm run dev
    ```

@@ -5,7 +5,7 @@ default:
 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE =~ /push/'
+    - if: "$CI_PIPELINE_SOURCE =~ /push/"
       when: always
     - when: never
 

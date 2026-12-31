@@ -25,10 +25,12 @@ Follow these steps to set up and run your local version of Rosen App:
    ```
 
 2. **Fetch Tokens Data**
+
    ```bash
    npm run get-config
    ```
 3. **Set Environmental Variables**
+
    ```bash
     cp .env.example .env.local
     # Edit .env.local with your configuration

@@ -102,6 +102,7 @@ export const TransactionFeesProvider = ({ children }: PropsWithChildren) => {
 
     const variableBridgeFee = (paymentAmount * fees.feeRatio) / fees.feeRatioDivisor;
 
+    // biome-ignore lint/complexity/useMathMinMax: Math.max does not support bigint.
     const bridgeFee = fees.bridgeFee > variableBridgeFee ? fees.bridgeFee : variableBridgeFee;
 
     const bridgeFeeRaw = getDecimalString(bridgeFee, decimals);

@@ -6,16 +6,16 @@ on:
       - dev
   release:
     types:
-      - 'published'
+      - "published"
   workflow_dispatch:
     inputs:
       branch:
-        description: 'Branch to build from'
+        description: "Branch to build from"
         required: true
         type: string
         default: dev
       environment:
-        description: 'GitHub environment name (e.g. pandora, public-launch, ...)'
+        description: "GitHub environment name (e.g. pandora, public-launch, ...)"
         required: true
         type: string
         default: pandora
@@ -32,7 +32,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         platform: ${{ fromJSON(vars.ROSEN_SERVICE_PLATFORM_LIST || '["linux/amd64"]') }}
-        apps: ['rosen-service']
+        apps: ["rosen-service"]
 
     steps:
       - name: Checkout the Code
@@ -117,7 +117,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        apps: ['rosen-service']
+        apps: ["rosen-service"]
 
     steps:
       - name: Download digests

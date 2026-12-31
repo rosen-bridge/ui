@@ -5,9 +5,7 @@ import type { Breakpoint } from '@/types';
 import { useTheme } from './useTheme';
 
 export type BreakpointQuery =
-  | Breakpoint
-  | `${Breakpoint}-${'up' | 'down' | 'not'}`
-  | `${Breakpoint}-to-${Breakpoint}`;
+  Breakpoint | `${Breakpoint}-${'up' | 'down' | 'not'}` | `${Breakpoint}-to-${Breakpoint}`;
 
 export const useBreakpoint = (breakpoint: BreakpointQuery) => {
   const theme = useTheme();

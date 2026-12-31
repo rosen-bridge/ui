@@ -5,14 +5,7 @@ export interface ColorOverrides {}
 export type Color = OverridableValue<DefaultColor, ColorOverrides>;
 
 type ColorName =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  | 'error'
-  | 'warning'
-  | 'info'
-  | 'success'
-  | 'neutral';
+  'primary' | 'secondary' | 'tertiary' | 'error' | 'warning' | 'info' | 'success' | 'neutral';
 
 type ColorShade = 'light' | 'dark' | 'contrastText';
 

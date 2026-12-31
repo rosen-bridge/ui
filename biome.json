@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -14,6 +14,14 @@
     "lineWidth": 100,
     "indentStyle": "space",
     "indentWidth": 2
+  },
+  "markdown": {
+    "formatter": {
+      "formatEmbeds": false
+    },
+    "parser": {
+      "frontmatter": true
+    }
   },
   "linter": {
     "enabled": true,
@@ -60,7 +68,8 @@
         "useShorthandAssign": "error",
         "useShorthandFunctionType": "error",
         "useTemplate": "error",
-        "noNonNullAssertion": "off"
+        "noNonNullAssertion": "off",
+        "noDescendingSpecificity": "off"
       },
       "suspicious": {
         "noAlert": "error",
